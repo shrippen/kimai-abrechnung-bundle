@@ -19,8 +19,9 @@ Entries without an amount stand out, the sums can be downloaded, and the menu sh
 - The menu item shows the number of open entries.
 - System admins see a notice when a newer version is out.
 - `bin/console kimai:bundle:abrechnung:check-amounts` lists entries whose amount may have fallen to 0 with
-  an older version. It only reads, and its output says what it cannot find. Comparing with a backup
-  (in German): https://github.com/shrippen/kimai-abrechnung-bundle/blob/main/docs/abrechnung.md
+  an older version. It only reads, and its output says what it cannot find. In Docker run it with
+  `docker exec -u www-data`, otherwise Kimai may answer with error 500. Comparing with a backup (in
+  German): https://github.com/shrippen/kimai-abrechnung-bundle/blob/main/docs/abrechnung.md
 
 #### Fixed
 - Billing never changes times or amounts. Kimai calculated them anew: an entry with an amount but
@@ -53,7 +54,8 @@ Einträge ohne Betrag fallen auf, die Summen lassen sich herunterladen, und das 
 - Der Menüpunkt zeigt die Anzahl offener Einträge.
 - System-Admins sehen einen Hinweis, wenn es eine neuere Version gibt.
 - `bin/console kimai:bundle:abrechnung:check-amounts --locale=de` listet Einträge, deren Betrag mit einer
-  älteren Version auf 0 gefallen sein kann. Der Befehl liest nur und sagt, was er nicht findet. Vergleich
+  älteren Version auf 0 gefallen sein kann. Der Befehl liest nur und sagt, was er nicht findet. In
+  Docker mit `docker exec -u www-data` starten, sonst antwortet Kimai womöglich mit Fehler 500. Vergleich
   mit einer Sicherung: https://github.com/shrippen/kimai-abrechnung-bundle/blob/main/docs/abrechnung.md
 
 #### Behoben
