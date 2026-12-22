@@ -76,6 +76,35 @@ function testListKeepsToTheTeam(World $world, Closure $as): void
     same($world->ids('mia_print', 'mia_april', 'mia_may'), $as('lead')->page()['ids'], 'entries of the team');
 }
 
+function testExportLinkShowsTheSameEntries(World $world, Closure $as): void
+{
+    foreach (['open', 'billed', 'all'] as $state) {
+        $page = $as('admin')->page('period=2025-05&state=' . $state . '&performSearch=1');
+        preg_match('~href="(/en/export/\?[^"]+)"~', $page['body'], $m);
+        $export = $as('admin')->get(html_entity_decode($m[1] ?? 'no link'));
+
+        preg_match_all('/data-timesheet="(\d+)"/', $export['body'], $rows);
+        $ids = array_values(array_unique(array_map('intval', $rows[1])));
+        sort($ids);
+        sort($page['ids']);
+        same($page['ids'], $ids, "Kimai's export for \"$state\"");
+    }
+}
+
+function testOldLinksStillWork(World $world, Closure $as): void
+{
+    $links = [
+        'year=2025&month=5&customer=1&user=2' => 'performSearch=1&period=2025-05&customers%5B0%5D=1&users%5B0%5D=2',
+        'year=2025' => 'performSearch=1&period=2025',
+        'year=2025&month=13' => 'performSearch=1&period=2025',
+        'year=1969&month=5' => 'performSearch=1',
+        'month=5' => 'performSearch=1',
+    ];
+    foreach ($links as $old => $new) {
+        same('/en/abrechnung?' . $new, strstr($as('admin')->page($old)['location'], '/en/'), $old);
+    }
+}
+
 // ── Bill ──
 
 function testButtonsCarryTheirOwnEntries(World $world, Closure $as): void

@@ -32,18 +32,14 @@ class OpenItemsRepository
         $query->setCurrentUser($currentUser);
         $query->setBillable(true);
         $query->setState(TimesheetQuery::STATE_STOPPED);
-        $query->setExported(match ($filter->getState()) {
-            AbrechnungQuery::STATE_BILLED => TimesheetQuery::STATE_EXPORTED,
-            AbrechnungQuery::STATE_ALL => TimesheetQuery::STATE_ALL,
-            default => TimesheetQuery::STATE_NOT_EXPORTED,
-        });
+        $query->setExported($filter->getExportedFilter());
 
         $orderBy = $filter->getOrderBy();
         if ($orderBy === 'user') {
             // TimesheetQuery has no user order; the page sorts by user within each project instead
-            $orderBy = 'begin';
+            $orderBy = AbrechnungQuery::DEFAULT_ORDER_BY;
         }
-        $query->setOrderBy(\in_array($orderBy, TimesheetQuery::TIMESHEET_ORDER_ALLOWED, true) ? $orderBy : 'begin');
+        $query->setOrderBy(\in_array($orderBy, TimesheetQuery::TIMESHEET_ORDER_ALLOWED, true) ? $orderBy : AbrechnungQuery::DEFAULT_ORDER_BY);
         $query->setOrder($filter->getOrder());
 
         if ($filter->hasSearchTerm()) {

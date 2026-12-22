@@ -81,9 +81,6 @@ plugin has no tables of its own; it reads and changes Kimai's entries.
   (`AUDIT.md`, finding 5).
 - The export link picks its filter fields by hand (`AUDIT.md`, finding 2).
 - Bill and undo run the same steps twice (`AUDIT.md`, finding 3).
-- The mapping to Kimai's export states stands twice, once in bare numbers
-  (`AUDIT.md`, finding 1); year limits and the default sorting stand several times
-  (`AUDIT.md`, finding 8).
 - The template writes the bill and reopen buttons six times (`AUDIT.md`, finding 6).
 - Three constants of the controller are public without need (`AUDIT.md`, finding 9).
 - No rule has a test that runs without Kimai; `dev/e2e/` checks them end to end

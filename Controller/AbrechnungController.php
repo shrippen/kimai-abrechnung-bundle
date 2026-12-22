@@ -6,6 +6,7 @@ use App\Configuration\LocaleService;
 use App\Controller\AbstractController;
 use App\Entity\Timesheet;
 use App\Form\Type\DateRangeType;
+use App\Repository\Query\TimesheetQuery;
 use App\Repository\TimesheetRepository;
 use App\Timesheet\TimesheetService;
 use App\Utils\DataTable;
@@ -128,15 +129,10 @@ class AbrechnungController extends AbstractController
         // Link to Kimai's export with the same selection (Kimai's own "mark as exported" lives there)
         $exportParams = [
             'performSearch' => 1,
-            'exported' => 5, // TimesheetQuery::STATE_NOT_EXPORTED
-            'state' => 3, // TimesheetQuery::STATE_STOPPED
+            'exported' => $query->getExportedFilter(),
+            'state' => TimesheetQuery::STATE_STOPPED,
             'billable' => 1,
         ];
-        if ($query->getState() === AbrechnungQuery::STATE_BILLED) {
-            $exportParams['exported'] = 4; // TimesheetQuery::STATE_EXPORTED
-        } elseif ($query->getState() === AbrechnungQuery::STATE_ALL) {
-            $exportParams['exported'] = 1; // TimesheetQuery::STATE_ALL
-        }
         if ($dateFrom !== null && $dateTo !== null) {
             $exportParams['daterange'] = $formatter->dateShort($dateFrom) . DateRangeType::DATE_SPACER . $formatter->dateShort($dateTo);
         }
@@ -630,12 +626,11 @@ class AbrechnungController extends AbstractController
         }
 
         $params = ['performSearch' => 1];
-        $year = filter_var($q->get('year'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1970, 'max_range' => 2999]]);
-        $month = filter_var($q->get('month'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 12]]);
-        if ($year !== false && $month !== false) {
-            $params['period'] = \sprintf('%04d-%02d', $year, $month);
-        } elseif ($year !== false) {
-            $params['period'] = (string) $year;
+        $year = (int) $q->get('year');
+        $period = AbrechnungQuery::normalizePeriod(\sprintf('%04d-%02d', $year, (int) $q->get('month')))
+            ?? AbrechnungQuery::normalizePeriod(\sprintf('%04d', $year));
+        if ($period !== null) {
+            $params['period'] = $period;
         }
         foreach (['customer' => 'customers', 'user' => 'users'] as $old => $new) {
             $id = filter_var($q->get($old), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);

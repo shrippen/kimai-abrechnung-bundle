@@ -5,6 +5,7 @@ namespace KimaiPlugin\AbrechnungBundle\Repository\Query;
 use App\Entity\Customer;
 use App\Entity\User;
 use App\Repository\Query\BaseQuery;
+use App\Repository\Query\TimesheetQuery;
 
 /**
  * Filter of the billing page (toolbar search form).
@@ -21,6 +22,9 @@ class AbrechnungQuery extends BaseQuery
 
     public const DEFAULT_ORDER_BY = 'begin';
     public const ORDER_ALLOWED = ['begin', 'duration', 'rate', 'user', 'description'];
+
+    private const FIRST_YEAR = 1970;
+    private const LAST_YEAR = 2999;
 
     /** @var array<Customer> */
     private array $customers = [];
@@ -112,7 +116,7 @@ class AbrechnungQuery extends BaseQuery
         if (preg_match('/^(\d{4})-(\d{2})$/', $period, $m) === 1) {
             $year = (int) $m[1];
             $month = (int) $m[2];
-            if ($year >= 1970 && $year <= 2999 && $month >= 1 && $month <= 12) {
+            if (self::isYear($year) && $month >= 1 && $month <= 12) {
                 return \sprintf('%04d-%02d', $year, $month);
             }
 
@@ -122,10 +126,15 @@ class AbrechnungQuery extends BaseQuery
         if (preg_match('/^\d{4}$/', $period) === 1) {
             $year = (int) $period;
 
-            return ($year >= 1970 && $year <= 2999) ? (string) $year : null;
+            return self::isYear($year) ? (string) $year : null;
         }
 
         return null;
+    }
+
+    private static function isYear(int $year): bool
+    {
+        return $year >= self::FIRST_YEAR && $year <= self::LAST_YEAR;
     }
 
     /**
@@ -148,6 +157,18 @@ class AbrechnungQuery extends BaseQuery
     public function setState(?string $state): void
     {
         $this->state = \in_array($state, [self::STATE_OPEN, self::STATE_BILLED, self::STATE_ALL], true) ? $state : self::STATE_OPEN;
+    }
+
+    /**
+     * The state as Kimai's export filter knows it, for the list and for the link to Kimai's export page.
+     */
+    public function getExportedFilter(): int
+    {
+        return match ($this->state) {
+            self::STATE_BILLED => TimesheetQuery::STATE_EXPORTED,
+            self::STATE_ALL => TimesheetQuery::STATE_ALL,
+            default => TimesheetQuery::STATE_NOT_EXPORTED,
+        };
     }
 
     /**
