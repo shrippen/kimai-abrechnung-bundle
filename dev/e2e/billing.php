@@ -66,9 +66,27 @@ function testSumsMatchTheEntries(World $world, Closure $as): void
     $text = preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($as('admin')->page()['body'])));
 
     // all: 11 h; Alpenblick: 4 + 1 h; Nordlicht: 1 + 2 + 3 h, of these "Webseite" 1 + 2 h
-    foreach (['Alpenblick Test AG 5:00CHF 499.00', 'Nordlicht Test GmbH 6:00€480.50', 'Webseite 3:00€240.00', 'Broschüre 3:00€240.50', '11:00 in 5 entries', '€480.50 · CHF 499.00'] as $sum) {
+    foreach (['Alpenblick Test AG Oldest: 5/2/20255:00CHF 499.00', 'Nordlicht Test GmbH Oldest: 4/30/20256:00€480.50', 'Webseite 3:00€240.00', 'Broschüre 3:00€240.50', '11:00 in 5 entries', '€480.50 · CHF 499.00'] as $sum) {
         same(true, str_contains($text, $sum), "\"$sum\" on the page");
     }
+}
+
+function testOldestOpenEntryPerCustomer(World $world, Closure $as): void
+{
+    $oldest = function (string $filter) use ($as): array {
+        preg_match_all('~Oldest: ([\d/]+)~', $as('admin')->page($filter . '&performSearch=1')['body'], $m);
+
+        return $m[1];
+    };
+
+    // Alpenblick, Nordlicht; whatever the order of the list
+    same(['5/2/2025', '4/30/2025'], $oldest('order=DESC'), 'all periods');
+    same(['5/2/2025', '5/1/2025'], $oldest('period=2025-05'), 'May');
+
+    // a billed entry is not open
+    $as('admin')->set('mark', $world->ids('mia_april', 'mia_may'));
+    same(['5/2/2025', '5/31/2025'], $oldest('state=all'), 'open and billed');
+    same([], $oldest('state=billed'), 'billed');
 }
 
 function testListKeepsToTheTeam(World $world, Closure $as): void

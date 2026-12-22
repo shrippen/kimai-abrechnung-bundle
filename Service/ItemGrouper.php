@@ -6,8 +6,8 @@ use App\Entity\Timesheet;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 /**
- * Groups entries by customer and project, with sums, entries that lack an amount, and what the
- * current user may do with each entry.
+ * Groups entries by customer and project, with sums, the oldest open entry, entries that lack an
+ * amount, and what the current user may do with each entry.
  */
 final class ItemGrouper
 {
@@ -17,6 +17,7 @@ final class ItemGrouper
         'amount' => 0.0,
         'rate_hidden' => false,
         'no_amount' => 0,
+        'oldest' => null,
         'markable_ids' => [],
         'unmarkable_ids' => [],
         'selectable_ids' => [],
@@ -108,6 +109,11 @@ final class ItemGrouper
         }
 
         $group['no_amount'] += (int) $row['no_amount'];
+
+        // start of the oldest open entry
+        if (!$item->isExported() && ($group['oldest'] === null || $item->getBegin() < $group['oldest'])) {
+            $group['oldest'] = $item->getBegin();
+        }
 
         if ($row['can_mark']) {
             $group['markable_ids'][] = $item->getId();

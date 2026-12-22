@@ -12,6 +12,9 @@ Die Seite **Rechnungen › Abrechnung** zeigt alle abrechenbaren, beendeten Zeit
   Mit dem Lesezeichen wird die Auswahl als Standard gespeichert.
 - Die Kennzahlen oben zeigen Dauer, Betrag (nur mit Berechtigung, Beträge zu sehen), Anzahl Einträge und Kunden
   der aktuellen Auswahl.
+- **Ältester** im Kopf eines Kunden ist das Datum des ältesten offenen Eintrags der aktuellen Auswahl.
+- **Warnung** steht an offenen Einträgen, deren Betrag 0 ist, obwohl sie abrechenbar sind: Meist fehlt ein Stundensatz.
+  Abrechnen lassen sie sich trotzdem.
 
 ## Abrechnen
 

@@ -83,6 +83,10 @@
             {% set customer = group.customer %}
             {% set currency = group.currency %}
             {% set show_group_amount = can_view_rate and not group.rate_hidden %}
+            {% set customer_sums = show_group_amount ? [group.duration|duration, group.amount|money(currency)] : [group.duration|duration] %}
+            {% if group.oldest is not null %}
+                {% set customer_sums = ['abrechnung.oldest'|trans({'%date%': group.oldest|date_short})]|merge(customer_sums) %}
+            {% endif %}
 
             {% set customer_actions = {} %}
             {% if group.markable_ids is not empty %}
@@ -120,7 +124,7 @@
                 {{ kit.group_header(
                     customer.name,
                     customer.color|colorize(customer.name),
-                    show_group_amount ? [group.duration|duration, group.amount|money(currency)] : [group.duration|duration],
+                    customer_sums,
                     customer_actions
                 ) }}
                 {{ tables.datatable_header('abrechnung', columns, null, {boxClass: 'kpu-table-wrap', columnConfig: false, sticky: false, reload: 'kimai.timesheetUpdate kimai.timesheetDelete'}) }}
