@@ -80,8 +80,6 @@ plugin has no tables of its own; it reads and changes Kimai's entries.
 - The controller loads entries from Kimai's repository itself for bill and undo
   (`AUDIT.md`, finding 5).
 - Bill and undo run the same steps twice (`AUDIT.md`, finding 3).
-- Which filter fields an address carries is listed in three places that already
-  differ (`AUDIT.md`, finding 2).
 - The mapping to Kimai's export states stands twice, once in bare numbers
   (`AUDIT.md`, finding 1); year limits and the default sorting stand several times
   (`AUDIT.md`, finding 8).

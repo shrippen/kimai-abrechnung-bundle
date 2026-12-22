@@ -74,6 +74,13 @@ check() {
 }
 check "/en/abrechnung" 200 "Billing"
 
+# Without JavaScript the answer to "bill" is a redirect to the list: it must carry the whole filter.
+# No token: the plugin refuses, but redirects the same way, so this needs no entries.
+filter="customers%5B0%5D=1&users%5B0%5D=2&searchTerm=abc&state=all&orderBy=duration&order=DESC&period=2025-05"
+target="$(curl -s -o /dev/null -w '%{redirect_url}' -c "$JAR" -b "$JAR" -X POST "$BASE/en/abrechnung/mark?action=mark&$filter")"
+test "$target" = "$BASE/en/abrechnung?$filter&performSearch=1" || fail "redirect after billing lost the filter: $target"
+echo "ok redirect keeps the filter"
+
 if grep -E 'CRITICAL|PHP (Fatal|Warning)' "$LOG"; then
     fail "errors in the server log"
 fi

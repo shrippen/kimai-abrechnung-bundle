@@ -101,7 +101,7 @@ class AbrechnungController extends AbstractController
             $periodLabel = $this->translator->trans('abrechnung.period_all');
         }
 
-        $baseParams = $this->getFilterParams($query);
+        $baseParams = $query->toParams();
         $nav = [
             'unit' => $unit,
             'label' => $periodLabel,
@@ -595,39 +595,6 @@ class AbrechnungController extends AbstractController
     }
 
     /**
-     * Effective filter as URL parameters (used for period navigation, export link and redirects).
-     *
-     * @return array<string, mixed>
-     */
-    private function getFilterParams(AbrechnungQuery $query): array
-    {
-        $params = [];
-        if (\count($query->getCustomers()) > 0) {
-            $params['customers'] = array_values(array_map(fn ($c) => $c->getId(), $query->getCustomers()));
-        }
-        if (\count($query->getUsers()) > 0) {
-            $params['users'] = array_values(array_map(fn ($u) => $u->getId(), $query->getUsers()));
-        }
-        if ($query->hasSearchTerm()) {
-            $params['searchTerm'] = $query->getSearchTerm()->getOriginalSearch();
-        }
-        if ($query->getState() !== AbrechnungQuery::STATE_OPEN) {
-            $params['state'] = $query->getState();
-        }
-        if ($query->getOrderBy() !== 'begin') {
-            $params['orderBy'] = $query->getOrderBy();
-        }
-        if ($query->getOrder() !== AbrechnungQuery::ORDER_ASC) {
-            $params['order'] = $query->getOrder();
-        }
-        if ($query->getPeriod() !== null) {
-            $params['period'] = $query->getPeriod();
-        }
-
-        return $params;
-    }
-
-    /**
      * @param array<string, mixed> $params
      */
     private function periodUrl(array $params, ?string $period): ?string
@@ -648,25 +615,7 @@ class AbrechnungController extends AbstractController
      */
     private function getRedirectParams(Request $request): array
     {
-        $params = [];
-        $period = AbrechnungQuery::normalizePeriod((string) $request->query->get('period', ''));
-        if ($period !== null) {
-            $params['period'] = $period;
-        }
-        foreach (['customers', 'users'] as $name) {
-            $values = array_values(array_filter(array_map('intval', $request->query->all($name)), fn (int $id) => $id > 0));
-            if (\count($values) > 0) {
-                $params[$name] = $values;
-            }
-        }
-        $state = $request->query->get('state');
-        if (\in_array($state, [AbrechnungQuery::STATE_BILLED, AbrechnungQuery::STATE_ALL], true)) {
-            $params['state'] = $state;
-        }
-        $searchTerm = $request->query->get('searchTerm');
-        if (\is_string($searchTerm) && $searchTerm !== '') {
-            $params['searchTerm'] = $searchTerm;
-        }
+        $params = AbrechnungQuery::cleanParams($request->query->all());
         if (\count($params) > 0) {
             $params['performSearch'] = 1;
         }
