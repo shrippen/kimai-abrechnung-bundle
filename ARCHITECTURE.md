@@ -76,9 +76,10 @@ plugin has no tables of its own; it reads and changes Kimai's entries.
 
 - There is no `Service/`: the controller builds the page, computes the navigation,
   groups and sums, changes the export state and keeps the undo entries, in one file of
-  704 lines (`AUDIT.md`, finding 4).
+  more than 600 lines (`AUDIT.md`, finding 4).
 - The controller loads entries from Kimai's repository itself for bill and undo
   (`AUDIT.md`, finding 5).
+- The export link picks its filter fields by hand (`AUDIT.md`, finding 2).
 - Bill and undo run the same steps twice (`AUDIT.md`, finding 3).
 - The mapping to Kimai's export states stands twice, once in bare numbers
   (`AUDIT.md`, finding 1); year limits and the default sorting stand several times

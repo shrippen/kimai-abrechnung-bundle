@@ -79,6 +79,9 @@ check "/en/abrechnung" 200 "Billing"
 filter="customers%5B0%5D=1&users%5B0%5D=2&searchTerm=abc&state=all&orderBy=duration&order=DESC&period=2025-05"
 target="$(curl -s -o /dev/null -w '%{redirect_url}' -c "$JAR" -b "$JAR" -X POST "$BASE/en/abrechnung/mark?action=mark&$filter")"
 test "$target" = "$BASE/en/abrechnung?$filter&performSearch=1" || fail "redirect after billing lost the filter: $target"
+# performSearch also without a filter: otherwise Kimai loads the saved default filter instead
+target="$(curl -s -o /dev/null -w '%{redirect_url}' -c "$JAR" -b "$JAR" -X POST "$BASE/en/abrechnung/mark?action=mark")"
+test "$target" = "$BASE/en/abrechnung?performSearch=1" || fail "redirect after billing may load the saved filter: $target"
 echo "ok redirect keeps the filter"
 
 if grep -E 'CRITICAL|PHP (Fatal|Warning)' "$LOG"; then

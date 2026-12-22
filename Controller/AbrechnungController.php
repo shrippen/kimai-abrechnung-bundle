@@ -615,12 +615,8 @@ class AbrechnungController extends AbstractController
      */
     private function getRedirectParams(Request $request): array
     {
-        $params = AbrechnungQuery::cleanParams($request->query->all());
-        if (\count($params) > 0) {
-            $params['performSearch'] = 1;
-        }
-
-        return $params;
+        // performSearch also without a filter: otherwise Kimai loads the saved default filter
+        return AbrechnungQuery::cleanParams($request->query->all()) + ['performSearch' => 1];
     }
 
     /**
