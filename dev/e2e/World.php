@@ -105,6 +105,22 @@ final class World
         return $this->run('SELECT id, start_time, end_time, duration, rate, internal_rate, hourly_rate, fixed_rate, billable FROM kimai2_timesheet ORDER BY id')->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    /** What billing with version 1.1.1 left of an entry that had an amount but no hourly rate. */
+    public function loseAmount(string $name): void
+    {
+        $this->run('UPDATE kimai2_timesheet SET rate = 0, internal_rate = 0, hourly_rate = 0, exported = 1 WHERE id = ?', [$this->id($name)]);
+    }
+
+    /**
+     * @return array<string, string|null> table => checksum of its content, for every table
+     */
+    public function checksums(): array
+    {
+        $tables = $this->run('SHOW TABLES')->fetchAll(PDO::FETCH_COLUMN);
+
+        return $this->run('CHECKSUM TABLE ' . implode(', ', $tables))->fetchAll(PDO::FETCH_KEY_PAIR);
+    }
+
     /** Somebody else changes the entry later on. */
     public function touch(string $name): void
     {

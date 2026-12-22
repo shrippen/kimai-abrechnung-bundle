@@ -50,7 +50,7 @@ trap 'kill $SERVER 2>/dev/null || true' EXIT
 for _ in $(seq 1 30); do curl -sf -o /dev/null "$BASE/en/login" && break; sleep 1; done
 
 step "Bill, undo, reopen"
-php "$(dirname "$0")/e2e/billing.php" "$BASE" "$ADMIN_PASS" || { tail -20 "$LOG" >&2; fail "billing"; }
+KIMAI="$KIMAI" php "$(dirname "$0")/e2e/billing.php" "$BASE" "$ADMIN_PASS" || { tail -20 "$LOG" >&2; fail "billing"; }
 
 if grep -E 'CRITICAL|PHP (Fatal|Warning)' "$LOG"; then
     fail "errors in the server log"

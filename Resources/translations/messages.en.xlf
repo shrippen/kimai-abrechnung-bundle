@@ -218,6 +218,58 @@
         <source>abrechnung.update_check_help</source>
         <target>The browser of users with the right "plugins" asks shrippen.github.io for the newest version once a day, after an error again with the next page. GitHub sees the IP address of the user and the address of this Kimai.</target>
       </trans-unit>
+      <trans-unit id="a055" resname="abrechnung.check.found">
+        <source>abrechnung.check.found</source>
+        <target>{1}1 billed entry with an amount of 0|[0,Inf[%count% billed entries with an amount of 0</target>
+      </trans-unit>
+      <trans-unit id="a056" resname="abrechnung.check.reason">
+        <source>abrechnung.check.reason</source>
+        <target>They have a duration, but amount and hourly rate are 0. Either the hourly rate was never set, or billing with version 1.1.1 or older set the amount to 0. Please compare with the invoice or a backup.</target>
+      </trans-unit>
+      <trans-unit id="a057" resname="abrechnung.check.column.id">
+        <source>abrechnung.check.column.id</source>
+        <target>ID</target>
+      </trans-unit>
+      <trans-unit id="a058" resname="abrechnung.check.column.customer">
+        <source>abrechnung.check.column.customer</source>
+        <target>Customer</target>
+      </trans-unit>
+      <trans-unit id="a059" resname="abrechnung.check.column.project">
+        <source>abrechnung.check.column.project</source>
+        <target>Project</target>
+      </trans-unit>
+      <trans-unit id="a060" resname="abrechnung.check.column.date">
+        <source>abrechnung.check.column.date</source>
+        <target>Date</target>
+      </trans-unit>
+      <trans-unit id="a061" resname="abrechnung.check.column.duration">
+        <source>abrechnung.check.column.duration</source>
+        <target>Duration</target>
+      </trans-unit>
+      <trans-unit id="a062" resname="abrechnung.check.column.amount">
+        <source>abrechnung.check.column.amount</source>
+        <target>Amount</target>
+      </trans-unit>
+      <trans-unit id="a063" resname="abrechnung.check.column.modified">
+        <source>abrechnung.check.column.modified</source>
+        <target>Last changed (UTC)</target>
+      </trans-unit>
+      <trans-unit id="a064" resname="abrechnung.check.ids">
+        <source>abrechnung.check.ids</source>
+        <target>IDs: %ids%</target>
+      </trans-unit>
+      <trans-unit id="a065" resname="abrechnung.check.limits">
+        <source>abrechnung.check.limits</source>
+        <target>What this check cannot find</target>
+      </trans-unit>
+      <trans-unit id="a066" resname="abrechnung.check.undetectable">
+        <source>abrechnung.check.undetectable</source>
+        <target>Amounts that billing turned into anything but 0 (the user's hourly rate, rounded times). They look like any other entry; only a comparison with an old backup shows them.</target>
+      </trans-unit>
+      <trans-unit id="a067" resname="abrechnung.check.without_rate">
+        <source>abrechnung.check.without_rate</source>
+        <target>Entries with an amount but without an hourly rate: %count%. Only these could lose their amount completely; if there still are some, billed ones may have been among them.</target>
+      </trans-unit>
       <trans-unit id="a100" resname="abrechnung.all_customers">
         <source>abrechnung.all_customers</source>
         <target>All customers</target>

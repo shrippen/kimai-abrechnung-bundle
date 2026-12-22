@@ -3,7 +3,7 @@
 /**
  * CI: bills, undoes and reopens entries in a running Kimai and looks at the export flag in the database.
  *
- *   php dev/e2e/billing.php <base url> <admin password>      env: DATABASE_URL
+ *   php dev/e2e/billing.php <base url> <admin password>      env: DATABASE_URL, KIMAI (directory)
  *
  * Every function test*() runs on fresh entries (World::reset()). dev/ci.sh starts this.
  */
@@ -419,6 +419,40 @@ function testReopenNeedsPermission(World $world, Closure $as): void
 
     outcome(422, BEFORE, $answer, $world);
     same($world->ids('mia_billed'), $answer['json']['skipped'], 'skipped');
+}
+
+// ── Check of old amounts ──
+
+/** Output of the console command, without line breaks. */
+function checkAmounts(string $locale): string
+{
+    exec(sprintf('php -d memory_limit=-1 %s/bin/console -n kimai:bundle:abrechnung:check-amounts --locale=%s 2>&1', escapeshellarg((string) getenv('KIMAI')), $locale), $lines, $status);
+    same(0, $status, 'exit code, ' . implode("\n", $lines));
+
+    return preg_replace('/\s+/', ' ', implode(' ', $lines));
+}
+
+function testCheckListsLostAmounts(World $world, Closure $as): void
+{
+    same(true, str_contains(checkAmounts('en'), '0 billed entries'), 'nothing to find');
+
+    $world->loseAmount('mia_may');
+    $world->forgetHourlyRate('ben_may');
+    $text = checkAmounts('de');
+
+    $row = $world->id('mia_may') . ' Nordlicht Test GmbH Webseite 2025-05-01 2:00 0.00 EUR 2025-06-01 00:00';
+    foreach (['1 abgerechneter Eintrag', $row, 'IDs: ' . $world->id('mia_may') . ' ', 'Einträge mit Betrag ohne Stundensatz: 1'] as $part) {
+        same(true, str_contains($text, $part), "\"$part\" in: $text");
+    }
+}
+
+function testCheckOnlyReads(World $world, Closure $as): void
+{
+    $world->loseAmount('mia_may');
+    $before = $world->checksums();
+
+    checkAmounts('en');
+    same($before, $world->checksums(), 'checksums of all tables');
 }
 
 // ── Run ──

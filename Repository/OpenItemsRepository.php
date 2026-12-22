@@ -6,6 +6,7 @@ use App\Entity\Timesheet;
 use App\Entity\User;
 use App\Repository\Query\TimesheetQuery;
 use App\Repository\TimesheetRepository;
+use Doctrine\ORM\QueryBuilder;
 use KimaiPlugin\AbrechnungBundle\Repository\Query\AbrechnungQuery;
 
 /**
@@ -75,6 +76,39 @@ class OpenItemsRepository
     public function countItems(User $currentUser, AbrechnungQuery $filter): int
     {
         return $this->timesheetRepository->getPagerfantaForQuery($this->billableQuery($currentUser, $filter))->getNbResults();
+    }
+
+    /**
+     * Billed entries with a duration, an amount of 0 and an hourly rate of 0. Without a rate (null) Kimai has
+     * never calculated the entry, so its amount was 0 before. For the console: no permission check.
+     *
+     * @return array<int, array{id: int, customer: string, currency: string, project: string, date: \DateTimeInterface, duration: int, rate: float, modified: \DateTimeInterface|null}>
+     */
+    public function findBilledForNothing(): array
+    {
+        return $this->stoppedBillable()
+            ->select('t.id', 'c.name AS customer', 'c.currency', 'p.name AS project', 't.date', 't.duration', 't.rate', 't.modifiedAt AS modified')
+            ->join('t.project', 'p')
+            ->join('p.customer', 'c')
+            ->andWhere('t.exported = true', 't.duration > 0', 't.rate = 0', 't.hourlyRate = 0', 't.fixedRate IS NULL')
+            ->orderBy('c.name')->addOrderBy('p.name')->addOrderBy('t.begin')
+            ->getQuery()
+            ->getArrayResult();
+    }
+
+    /** Entries, open or billed, with an amount but no stored rate. For the console: no permission check. */
+    public function countAmountsWithoutRate(): int
+    {
+        return (int) $this->stoppedBillable()
+            ->select('COUNT(t.id)')
+            ->andWhere('t.rate <> 0', 't.hourlyRate IS NULL', 't.fixedRate IS NULL')
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
+    private function stoppedBillable(): QueryBuilder
+    {
+        return $this->timesheetRepository->createQueryBuilder('t')->where('t.billable = true', 't.end IS NOT NULL');
     }
 
     private function billableQuery(User $currentUser, AbrechnungQuery $filter): TimesheetQuery
