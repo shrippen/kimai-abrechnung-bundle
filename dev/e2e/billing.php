@@ -96,6 +96,7 @@ function testOldLinksStillWork(World $world, Closure $as): void
     $links = [
         'year=2025&month=5&customer=1&user=2' => 'performSearch=1&period=2025-05&customers%5B0%5D=1&users%5B0%5D=2',
         'year=2025' => 'performSearch=1&period=2025',
+        'year=2025&month=05' => 'performSearch=1&period=2025-05',
         'year=2025&month=13' => 'performSearch=1&period=2025',
         'year=1969&month=5' => 'performSearch=1',
         'month=5' => 'performSearch=1',
