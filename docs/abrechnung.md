@@ -14,7 +14,7 @@ Die Seite **Rechnungen › Abrechnung** zeigt alle abrechenbaren, beendeten Zeit
   der aktuellen Auswahl.
 - **Ältester** im Kopf eines Kunden ist das Datum des ältesten offenen Eintrags der aktuellen Auswahl.
 - **Warnung** steht an offenen Einträgen, deren Betrag 0 ist, obwohl sie abrechenbar sind: Meist fehlt ein Stundensatz.
-  Abrechnen lassen sie sich trotzdem.
+  Sie erscheint nur mit Berechtigung, Beträge zu sehen. Abrechnen lassen sie sich trotzdem.
 
 ## Abrechnen
 
@@ -32,7 +32,8 @@ Die Seite **Rechnungen › Abrechnung** zeigt alle abrechenbaren, beendeten Zeit
 
 **Als CSV herunterladen** oben rechts speichert die Summen der aktuellen Auswahl, eine Zeile je Projekt: Kunde, Projekt,
 Stunden, Betrag, Währung. Es gelten Filter und Rechte der Liste; wer Beträge nicht sehen darf, bekommt die Spalte leer.
-Mit deutschem Zahlenformat trennt `;` die Spalten, sonst `,`. Beginnt ein Name wie eine Formel (z. B. mit `=`), steht `'` davor.
+Mit deutschem Zahlenformat trennt `;` die Spalten, sonst `,`. Beginnt ein Name wie eine Formel (z. B. mit `=`)
+oder enthält er „dde“ (Kimais Schutz vor Excel-Befehlen), steht `'` davor.
 
 ## Kimais Export
 

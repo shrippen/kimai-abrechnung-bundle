@@ -128,14 +128,17 @@ function testCsvShowsNoMoreThanTheList(World $world, Closure $as): void
     same(403, $as('mia')->get('/en/abrechnung/csv?performSearch=1')['status'], 'without view_invoice');
 }
 
-function testCsvInGermanFormat(World $world, Closure $as): void
+function testCsvNumberFormat(World $world, Closure $as): void
 {
-    // Excel splits columns by ";" where the comma is the decimal separator
-    $world->setLocale('admin', 'de');
-    $line = $as('admin')->csv('customers[]=2&performSearch=1')[1];
+    $lines = [];
+    foreach (['de', 'ar'] as $locale) {
+        $world->setLocale('admin', $locale);
+        $lines[] = $as('admin')->csv('customers[]=2&performSearch=1')[1];
+    }
     $world->setLocale('admin', 'en');
 
-    same('"Alpenblick Test AG";Messestand;5,00;499,00;CHF', $line, 'line');
+    // Excel splits columns by ";" where the comma is the decimal separator; an Arabic "٫" is no number to it
+    same(['"Alpenblick Test AG";Messestand;5,00;499,00;CHF', '"Alpenblick Test AG",Messestand,5.00,499.00,CHF'], $lines, 'lines');
 }
 
 function testCsvDefusesFormulas(World $world, Closure $as): void

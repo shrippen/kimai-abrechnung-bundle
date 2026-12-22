@@ -29,8 +29,8 @@ final class CsvExport
      */
     public function build(array $groups, string $locale): string
     {
-        $decimal = (new \NumberFormatter($locale, \NumberFormatter::DECIMAL))->getSymbol(\NumberFormatter::DECIMAL_SEPARATOR_SYMBOL);
-        $delimiter = $decimal === ',' ? ';' : ',';
+        $symbol = (new \NumberFormatter($locale, \NumberFormatter::DECIMAL))->getSymbol(\NumberFormatter::DECIMAL_SEPARATOR_SYMBOL);
+        [$decimal, $delimiter] = $symbol === ',' ? [',', ';'] : ['.', ','];
         $number = fn (float $value) => number_format($value, self::DECIMALS, $decimal, '');
         $duration = new Duration();
 
