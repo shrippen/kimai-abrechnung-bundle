@@ -76,4 +76,4 @@ Geprüft gegen Knust-Branch `kante-1-7` (statisch aus den Twig-Templates gerende
 
 ## Offen
 - [x] ~~Gruppen-Checkbox im Kit~~: mit Kit 0.2 (`group_header({select})`, `bulk_select_group`) erledigt
-- [ ] Automatische Tests: Das Repo hat kein Test-Setup (kein phpunit.xml, keine Tests); geprüft wurde live mit Playwright
+- [x] Automatische Tests: `dev/e2e/billing.php` rechnet in der CI ab, macht rückgängig und öffnet wieder (ohne Browser)

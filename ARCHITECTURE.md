@@ -23,7 +23,7 @@ plugin has no tables of its own; it reads and changes Kimai's entries.
 | `Resources/views/abrechnung/` | The page template. `Resources/views/_kit/` is the vendored Kimai plugin kit, never edited here. |
 | `Resources/translations/` | All texts, German and English, same keys in both. `kpu.*.xlf` are the kit's texts, vendored and never edited here. |
 | `AbrechnungBundle.php`, `DependencyInjection/`, `Resources/config/` | Registration in Kimai: services and routes. |
-| `dev/` | Checks: translations, and `ci.sh`, which installs the release zip into Kimai and loads the pages. |
+| `dev/` | Checks: translations, and `ci.sh`, which installs the release zip into Kimai and starts `e2e/`: invented entries that are billed, undone and reopened over HTTP. |
 | `demo/`, `docs/`, `scripts/`, `tools/` | Not part of the plugin zip: demo data, landing page, release and check scripts. |
 
 ## Layers
@@ -65,7 +65,7 @@ plugin has no tables of its own; it reads and changes Kimai's entries.
 |---|---|
 | A new filter field | `Repository/Query/AbrechnungQuery.php`, `Form/AbrechnungToolbarForm.php`, the query in `Repository/OpenItemsRepository.php`, translations |
 | A new column or sum on the page | The grouping service, `Resources/views/abrechnung/index.html.twig`, translations |
-| A new action on entries | A route in the controller, the service that changes the export state, a button in the template, a call in `dev/ci.sh`, translations |
+| A new action on entries | A route in the controller, the service that changes the export state, a button in the template, a test in `dev/e2e/billing.php`, translations |
 | A new query | `Repository/OpenItemsRepository.php` |
 | A new page | `Controller/`, a template, `EventSubscriber/MenuSubscriber.php`, `EventSubscriber/Actions/`, translations (routes come from the controller's attributes) |
 | A new text | `Resources/translations/messages.*.xlf` or `flashmessages.*.xlf`, German and English, same key |
@@ -86,5 +86,5 @@ plugin has no tables of its own; it reads and changes Kimai's entries.
   (`AUDIT.md`, finding 8).
 - The template writes the bill and reopen buttons six times (`AUDIT.md`, finding 6).
 - Three constants of the controller are public without need (`AUDIT.md`, finding 9).
-- No test checks a rule; the end-to-end check calls neither bill nor undo
+- No rule has a test that runs without Kimai; `dev/e2e/` checks them end to end
   (`AUDIT.md`, finding 7).
