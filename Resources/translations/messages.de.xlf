@@ -264,7 +264,7 @@
       </trans-unit>
       <trans-unit id="a066" resname="abrechnung.check.undetectable">
         <source>abrechnung.check.undetectable</source>
-        <target>Beträge, die beim Abrechnen auf einen anderen Wert als 0 gesprungen sind (Stundensatz von Benutzer, Kunde, Projekt oder Tätigkeit, gerundete Zeiten). Sie sehen aus wie jeder andere Eintrag; nur der Vergleich mit einer alten Sicherung zeigt sie.</target>
+        <target>Beträge, die beim Abrechnen auf einen anderen Wert als 0 gesprungen sind (Stundensatz oder Festpreis von Benutzer, Kunde, Projekt oder Tätigkeit, gerundete Zeiten). Sie sehen aus wie jeder andere Eintrag; nur der Vergleich mit einer alten Sicherung zeigt sie.</target>
       </trans-unit>
       <trans-unit id="a067" resname="abrechnung.check.without_rate">
         <source>abrechnung.check.without_rate</source>

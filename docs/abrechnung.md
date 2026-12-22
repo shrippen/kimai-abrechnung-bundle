@@ -40,6 +40,9 @@ docker exec -u www-data kimai_app /opt/kimai/bin/console kimai:bundle:abrechnung
 
 Immer mit `-u www-data`, sonst gehört der Cache danach root und Kimai antwortet mit Fehler 500.
 
+Nicht finden kann der Befehl Beträge, die auf einen anderen Wert als 0 gesprungen sind: Sie sehen aus wie jeder andere
+Eintrag. Dafür braucht es eine Sicherung.
+
 - **Mit der Rechnung vergleichen:** Kunde, Projekt, Datum und Dauer des Treffers in der Rechnung suchen. Steht dort ein
   Betrag, ist nur der Wert in Kimai falsch. Steht dort 0 oder nichts, wurde die Leistung womöglich nicht berechnet.
 - **Mit einer Sicherung vergleichen:** Eine Datenbanksicherung von vor dem Abrechnen in eine zweite Datenbank einspielen,

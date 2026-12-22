@@ -264,7 +264,7 @@
       </trans-unit>
       <trans-unit id="a066" resname="abrechnung.check.undetectable">
         <source>abrechnung.check.undetectable</source>
-        <target>Amounts that billing turned into anything but 0 (hourly rate of the user, customer, project or activity, rounded times). They look like any other entry; only a comparison with an old backup shows them.</target>
+        <target>Amounts that billing turned into anything but 0 (hourly or fixed rate of the user, customer, project or activity, rounded times). They look like any other entry; only a comparison with an old backup shows them.</target>
       </trans-unit>
       <trans-unit id="a067" resname="abrechnung.check.without_rate">
         <source>abrechnung.check.without_rate</source>

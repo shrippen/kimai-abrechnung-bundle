@@ -438,7 +438,7 @@ function testCheckListsLostAmounts(World $world, Closure $as): void
 
     // no rate at all, a fixed rate of 0 at the project, end = begin, reopened after billing
     $world->loseAmount('mia_may', ['hourly_rate' => 0]);
-    $world->loseAmount('mia_print', ['hourly_rate' => null, 'fixed_rate' => 0]);
+    $world->loseAmount('mia_print', ['hourly_rate' => null, 'fixed_rate' => 0, 'duration' => 0]);
     $world->loseAmount('ben_may', ['duration' => 0]);
     $world->loseAmount('kim_may', ['hourly_rate' => 0, 'exported' => 0]);
     $world->forgetHourlyRate('mia_april');
@@ -447,7 +447,7 @@ function testCheckListsLostAmounts(World $world, Closure $as): void
     $rows = [
         $world->id('ben_may') . ' Alpenblick Test AG Messestand 2025-05-02 0:00 0.00 CHF abgerechnet Dauer 0',
         $world->id('kim_may') . ' Alpenblick Test AG Messestand 2025-05-03 1:00 0.00 CHF offen Stundensatz 0',
-        $world->id('mia_print') . ' Nordlicht Test GmbH Broschüre 2025-05-31 3:00 0.00 EUR abgerechnet Festpreis 0',
+        $world->id('mia_print') . ' Nordlicht Test GmbH Broschüre 2025-05-31 0:00 0.00 EUR abgerechnet Festpreis 0',
         $world->id('mia_may') . ' Nordlicht Test GmbH Webseite 2025-05-01 2:00 0.00 EUR abgerechnet Stundensatz 0',
     ];
     foreach (['4 Einträge', ...$rows, 'Einträge mit Betrag, aber ohne gespeicherten Satz: 1'] as $part) {
