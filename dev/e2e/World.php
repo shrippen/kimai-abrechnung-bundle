@@ -127,6 +127,12 @@ final class World
         return $this->run('CHECKSUM TABLE ' . implode(', ', $tables))->fetchAll(PDO::FETCH_KEY_PAIR);
     }
 
+    /** Another plugin throws "before" or "after" Kimai saves the entry, see FailingBundle. */
+    public function failOnSave(string $name, string $moment): void
+    {
+        $this->run('UPDATE kimai2_timesheet SET description = ? WHERE id = ?', ['fail ' . $moment, $this->id($name)]);
+    }
+
     /** Somebody else changes the entry later on. */
     public function touch(string $name): void
     {

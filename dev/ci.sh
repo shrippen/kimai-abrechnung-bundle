@@ -31,6 +31,8 @@ php -r '$z = new ZipArchive(); $z->open($argv[1]) === true || exit(1); $z->extra
 test -f "$PLUGIN/AbrechnungBundle.php" || fail "zip does not contain AbrechnungBundle/AbrechnungBundle.php"
 test ! -e "$PLUGIN/dev" || fail "dev/ must not be part of the zip"
 test ! -e "$PLUGIN/demo" || fail "demo/ must not be part of the zip"
+# stands for another plugin that fails while an entry is saved
+cp -r "$(dirname "$0")/e2e/FailingBundle" "$KIMAI/var/plugins/"
 console kimai:reload
 console kimai:plugin | grep -q AbrechnungBundle || fail "plugin not loaded"
 
@@ -52,7 +54,7 @@ for _ in $(seq 1 30); do curl -sf -o /dev/null "$BASE/en/login" && break; sleep 
 step "Bill, undo, reopen"
 KIMAI="$KIMAI" php "$(dirname "$0")/e2e/billing.php" "$BASE" "$ADMIN_PASS" || { tail -20 "$LOG" >&2; fail "billing"; }
 
-if grep -E 'CRITICAL|PHP (Fatal|Warning)' "$LOG"; then
+if grep -E 'CRITICAL|PHP (Fatal|Warning)' "$LOG" | grep -v 'e2e: failed'; then
     fail "errors in the server log"
 fi
 

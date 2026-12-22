@@ -78,6 +78,19 @@ class OpenItemsRepository
         return $this->timesheetRepository->getPagerfantaForQuery($this->billableQuery($currentUser, $filter))->getNbResults();
     }
 
+    /** The stored state, whatever a loaded entry says; null for an entry that is gone. */
+    public function isExported(int $id): ?bool
+    {
+        $rows = $this->timesheetRepository->createQueryBuilder('t')
+            ->select('t.exported')
+            ->where('t.id = :id')
+            ->setParameter('id', $id)
+            ->getQuery()
+            ->getArrayResult();
+
+        return $rows[0]['exported'] ?? null;
+    }
+
     /**
      * Entries, open or billed, with an amount of 0 and a stored rate. Without any (both null) Kimai has never
      * calculated the entry, so its amount was 0 before. For the console: no permission check.

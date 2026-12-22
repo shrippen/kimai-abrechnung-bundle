@@ -88,17 +88,15 @@ final class BillingService
                 continue;
             }
 
-            try {
-                $timesheet->setExported($exported);
-                $this->amounts->during($timesheet, fn () => $this->timesheetService->saveTimesheet($timesheet));
-                $states[$id] = $exported;
-                $changed[] = $id;
-                $modified[$id] = $timesheet->getModifiedAt()?->getTimestamp();
-                $withoutAmount += $exported && $this->lacksAmount($timesheet) ? 1 : 0;
-            } catch (\Exception $ex) {
-                $this->logger->critical($ex->getMessage());
+            if (!$this->save($timesheet, $action)) {
                 $failed[] = $id;
+                continue;
             }
+
+            $states[$id] = $exported;
+            $changed[] = $id;
+            $modified[$id] = $timesheet->getModifiedAt()?->getTimestamp();
+            $withoutAmount += $exported && $this->lacksAmount($timesheet) ? 1 : 0;
         }
 
         $message = $this->describe([
@@ -109,6 +107,24 @@ final class BillingService
         ]);
 
         return new BillingResult($states, $changed, $skipped, $failed, $modified, $message);
+    }
+
+    /**
+     * True if the new state is stored. Another plugin may throw after Kimai has saved the entry (post event),
+     * so after an error the database decides.
+     */
+    private function save(Timesheet $timesheet, BillingAction $action): bool
+    {
+        try {
+            $timesheet->setExported($action->isExported());
+            $this->amounts->during($timesheet, fn () => $this->timesheetService->saveTimesheet($timesheet));
+
+            return true;
+        } catch (\Exception $ex) {
+            $this->logger->critical($ex->getMessage());
+
+            return $this->repository->isExported((int) $timesheet->getId()) === $action->isExported();
+        }
     }
 
     /**
