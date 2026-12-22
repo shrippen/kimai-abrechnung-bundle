@@ -220,11 +220,11 @@
       </trans-unit>
       <trans-unit id="a055" resname="abrechnung.check.found">
         <source>abrechnung.check.found</source>
-        <target>{1}1 abgerechneter Eintrag mit Betrag 0|[0,Inf[%count% abgerechnete Einträge mit Betrag 0</target>
+        <target>{1}1 Eintrag mit Betrag 0|[0,Inf[%count% Einträge mit Betrag 0</target>
       </trans-unit>
       <trans-unit id="a056" resname="abrechnung.check.reason">
         <source>abrechnung.check.reason</source>
-        <target>Dauer vorhanden, aber Betrag und Stundensatz sind 0. Entweder fehlte der Stundensatz von Anfang an, oder das Abrechnen mit Version 1.1.1 oder älter hat den Betrag auf 0 gesetzt. Bitte mit Rechnung oder Sicherung vergleichen.</target>
+        <target>Entweder hatten sie nie einen Betrag, oder das Abrechnen mit Version 1.1.1 oder älter hat ihn auf 0 gesetzt. Kimai speichert den Unterschied nicht. Bitte mit Rechnung oder Sicherung vergleichen. Offene Einträge können früher abgerechnet und wieder geöffnet worden sein.</target>
       </trans-unit>
       <trans-unit id="a057" resname="abrechnung.check.column.id">
         <source>abrechnung.check.column.id</source>
@@ -264,11 +264,39 @@
       </trans-unit>
       <trans-unit id="a066" resname="abrechnung.check.undetectable">
         <source>abrechnung.check.undetectable</source>
-        <target>Beträge, die beim Abrechnen auf einen anderen Wert als 0 gesprungen sind (Stundensatz des Benutzers, gerundete Zeiten). Sie sehen aus wie jeder andere Eintrag; nur der Vergleich mit einer alten Sicherung zeigt sie.</target>
+        <target>Beträge, die beim Abrechnen auf einen anderen Wert als 0 gesprungen sind (Stundensatz von Benutzer, Kunde, Projekt oder Tätigkeit, gerundete Zeiten). Sie sehen aus wie jeder andere Eintrag; nur der Vergleich mit einer alten Sicherung zeigt sie.</target>
       </trans-unit>
       <trans-unit id="a067" resname="abrechnung.check.without_rate">
         <source>abrechnung.check.without_rate</source>
-        <target>Einträge mit Betrag ohne Stundensatz: %count%. Nur bei solchen konnte der Betrag ganz verloren gehen; gibt es noch welche, waren früher abgerechnete womöglich auch darunter.</target>
+        <target>Einträge mit Betrag, aber ohne gespeicherten Satz: %count%. Bei solchen hat das Abrechnen den Betrag ersetzt. Gibt es noch welche, waren früher abgerechnete womöglich auch darunter; 0 beweist nicht, dass nichts verändert wurde.</target>
+      </trans-unit>
+      <trans-unit id="a068" resname="abrechnung.check.column.state">
+        <source>abrechnung.check.column.state</source>
+        <target>Status</target>
+      </trans-unit>
+      <trans-unit id="a069" resname="abrechnung.check.column.reason">
+        <source>abrechnung.check.column.reason</source>
+        <target>Grund</target>
+      </trans-unit>
+      <trans-unit id="a070" resname="abrechnung.check.open">
+        <source>abrechnung.check.open</source>
+        <target>offen</target>
+      </trans-unit>
+      <trans-unit id="a071" resname="abrechnung.check.billed">
+        <source>abrechnung.check.billed</source>
+        <target>abgerechnet</target>
+      </trans-unit>
+      <trans-unit id="a072" resname="abrechnung.check.reason.duration">
+        <source>abrechnung.check.reason.duration</source>
+        <target>Dauer 0</target>
+      </trans-unit>
+      <trans-unit id="a073" resname="abrechnung.check.reason.fixed_rate">
+        <source>abrechnung.check.reason.fixed_rate</source>
+        <target>Festpreis 0</target>
+      </trans-unit>
+      <trans-unit id="a074" resname="abrechnung.check.reason.hourly_rate">
+        <source>abrechnung.check.reason.hourly_rate</source>
+        <target>Stundensatz 0</target>
       </trans-unit>
       <trans-unit id="a100" resname="abrechnung.all_customers">
         <source>abrechnung.all_customers</source>

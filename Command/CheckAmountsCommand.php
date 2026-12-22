@@ -12,14 +12,14 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
- * Lists billed entries whose amount version 1.1.1 or older may have set to 0. Only reads.
+ * Lists entries whose amount version 1.1.1 or older may have set to 0. Only reads.
  *
  *   bin/console kimai:bundle:abrechnung:check-amounts --locale=de
  */
-#[AsCommand(name: 'kimai:bundle:abrechnung:check-amounts', description: 'Lists billed entries whose amount may have been lost (only reads)')]
+#[AsCommand(name: 'kimai:bundle:abrechnung:check-amounts', description: 'Lists entries whose amount may have been lost by billing (only reads)')]
 final class CheckAmountsCommand extends Command
 {
-    private const COLUMNS = ['id', 'customer', 'project', 'date', 'duration', 'amount', 'modified'];
+    private const COLUMNS = ['id', 'customer', 'project', 'date', 'duration', 'amount', 'state', 'reason', 'modified'];
 
     public function __construct(
         private readonly AmountCheck $check,
@@ -38,11 +38,11 @@ final class CheckAmountsCommand extends Command
         $io = new SymfonyStyle($input, $output);
         $trans = fn (string $key, array $values = []) => $this->translator->trans('abrechnung.check.' . $key, $values, 'messages', $input->getOption('locale'));
 
-        $entries = $this->check->findLostAmounts();
+        $entries = $this->check->findZeroAmounts();
         $io->section($trans('found', ['%count%' => \count($entries)]));
         if ($entries !== []) {
             $io->text($trans('reason'));
-            $io->table(array_map(fn (string $column) => $trans('column.' . $column), self::COLUMNS), array_map($this->row(...), $entries));
+            $io->table(array_map(fn (string $column) => $trans('column.' . $column), self::COLUMNS), array_map(fn (array $entry) => $this->row($entry, $trans), $entries));
             $io->text($trans('ids', ['%ids%' => implode(',', array_column($entries, 'id'))]));
         }
 
@@ -54,10 +54,11 @@ final class CheckAmountsCommand extends Command
     }
 
     /**
-     * @param array<string, mixed> $entry see OpenItemsRepository::findBilledForNothing()
+     * @param array<string, mixed> $entry see AmountCheck::findZeroAmounts()
+     * @param callable(string): string $trans
      * @return string[] in the order of COLUMNS
      */
-    private function row(array $entry): array
+    private function row(array $entry, callable $trans): array
     {
         $minutes = intdiv((int) $entry['duration'], 60);
 
@@ -68,6 +69,8 @@ final class CheckAmountsCommand extends Command
             $entry['date']->format('Y-m-d'),
             sprintf('%d:%02d', intdiv($minutes, 60), $minutes % 60),
             sprintf('%.2f %s', $entry['rate'], $entry['currency']),
+            $trans($entry['exported'] ? 'billed' : 'open'),
+            $trans('reason.' . $entry['reason']),
             $entry['modified']?->format('Y-m-d H:i') ?? '–',
         ];
     }

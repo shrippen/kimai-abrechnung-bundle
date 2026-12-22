@@ -434,21 +434,30 @@ function checkAmounts(string $locale): string
 
 function testCheckListsLostAmounts(World $world, Closure $as): void
 {
-    same(true, str_contains(checkAmounts('en'), '0 billed entries'), 'nothing to find');
+    same(true, str_contains(checkAmounts('en'), '0 entries with an amount of 0'), 'nothing to find');
 
-    $world->loseAmount('mia_may');
-    $world->forgetHourlyRate('ben_may');
+    // no rate at all, a fixed rate of 0 at the project, end = begin, reopened after billing
+    $world->loseAmount('mia_may', ['hourly_rate' => 0]);
+    $world->loseAmount('mia_print', ['hourly_rate' => null, 'fixed_rate' => 0]);
+    $world->loseAmount('ben_may', ['duration' => 0]);
+    $world->loseAmount('kim_may', ['hourly_rate' => 0, 'exported' => 0]);
+    $world->forgetHourlyRate('mia_april');
     $text = checkAmounts('de');
 
-    $row = $world->id('mia_may') . ' Nordlicht Test GmbH Webseite 2025-05-01 2:00 0.00 EUR 2025-06-01 00:00';
-    foreach (['1 abgerechneter Eintrag', $row, 'IDs: ' . $world->id('mia_may') . ' ', 'Einträge mit Betrag ohne Stundensatz: 1'] as $part) {
+    $rows = [
+        $world->id('ben_may') . ' Alpenblick Test AG Messestand 2025-05-02 0:00 0.00 CHF abgerechnet Dauer 0',
+        $world->id('kim_may') . ' Alpenblick Test AG Messestand 2025-05-03 1:00 0.00 CHF offen Stundensatz 0',
+        $world->id('mia_print') . ' Nordlicht Test GmbH Broschüre 2025-05-31 3:00 0.00 EUR abgerechnet Festpreis 0',
+        $world->id('mia_may') . ' Nordlicht Test GmbH Webseite 2025-05-01 2:00 0.00 EUR abgerechnet Stundensatz 0',
+    ];
+    foreach (['4 Einträge', ...$rows, 'Einträge mit Betrag, aber ohne gespeicherten Satz: 1'] as $part) {
         same(true, str_contains($text, $part), "\"$part\" in: $text");
     }
 }
 
 function testCheckOnlyReads(World $world, Closure $as): void
 {
-    $world->loseAmount('mia_may');
+    $world->loseAmount('mia_may', ['hourly_rate' => 0]);
     $before = $world->checksums();
 
     checkAmounts('en');

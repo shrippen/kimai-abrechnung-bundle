@@ -105,10 +105,16 @@ final class World
         return $this->run('SELECT id, start_time, end_time, duration, rate, internal_rate, hourly_rate, fixed_rate, billable FROM kimai2_timesheet ORDER BY id')->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    /** What billing with version 1.1.1 left of an entry that had an amount but no hourly rate. */
-    public function loseAmount(string $name): void
+    /**
+     * What billing with version 1.1.1 left of entries that had an amount.
+     *
+     * @param array<string, int|null> $values column => value
+     */
+    public function loseAmount(string $name, array $values): void
     {
-        $this->run('UPDATE kimai2_timesheet SET rate = 0, internal_rate = 0, hourly_rate = 0, exported = 1 WHERE id = ?', [$this->id($name)]);
+        foreach ($values + ['rate' => 0, 'exported' => 1] as $column => $value) {
+            $this->run('UPDATE kimai2_timesheet SET ' . $column . ' = ? WHERE id = ?', [$value, $this->id($name)]);
+        }
     }
 
     /**

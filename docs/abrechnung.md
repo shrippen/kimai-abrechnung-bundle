@@ -31,8 +31,8 @@ Die Seite **Rechnungen › Abrechnung** zeigt alle abrechenbaren, beendeten Zeit
 
 ## Alte Beträge prüfen
 
-Bis Version 1.1.1 konnte das Abrechnen den Betrag eines Eintrags ändern. Diese Prüfung liest nur und listet abgerechnete
-Einträge mit Dauer, aber Betrag 0. Auf dem Server, im Docker-Container `kimai_app`:
+Bis Version 1.1.1 konnte das Abrechnen den Betrag eines Eintrags ändern. Diese Prüfung liest nur und listet
+abrechenbare Einträge mit Betrag 0, auch wieder geöffnete. Darunter sind auch Einträge, die nie einen Betrag hatten. Auf dem Server, im Docker-Container `kimai_app`:
 
 ```bash
 docker exec -u www-data kimai_app /opt/kimai/bin/console kimai:bundle:abrechnung:check-amounts --locale=de
@@ -42,19 +42,20 @@ Immer mit `-u www-data`, sonst gehört der Cache danach root und Kimai antwortet
 
 - **Mit der Rechnung vergleichen:** Kunde, Projekt, Datum und Dauer des Treffers in der Rechnung suchen. Steht dort ein
   Betrag, ist nur der Wert in Kimai falsch. Steht dort 0 oder nichts, wurde die Leistung womöglich nicht berechnet.
-- **Mit einer Sicherung vergleichen:** Eine Datenbanksicherung von vor „Zuletzt geändert“ in eine zweite Datenbank
-  einspielen, hier `kimai_alt`, nie in die laufende. Diese Abfrage liest nur und zeigt alle geänderten Beträge, auch die,
-  die der Befehl nicht finden kann:
+- **Mit einer Sicherung vergleichen:** Eine Datenbanksicherung von vor dem Abrechnen in eine zweite Datenbank einspielen,
+  hier `kimai_alt`, nie in die laufende. „Zuletzt geändert“ hilft beim Aussuchen: Die Sicherung muss älter sein. Diese Abfrage liest nur und zeigt jeden Eintrag,
+  dessen Betrag heute anders ist als in der Sicherung, auch die, die der Befehl nicht finden kann:
 
 ```sql
-SELECT neu.id, neu.start_time, alt.rate AS betrag_vorher, neu.rate AS betrag_jetzt
+SELECT neu.id, neu.start_time, alt.rate AS betrag_vorher, neu.rate AS betrag_jetzt,
+       alt.exported AS abgerechnet_vorher, neu.exported AS abgerechnet_jetzt, neu.modified_at
 FROM kimai_alt.kimai2_timesheet alt
 JOIN kimai.kimai2_timesheet neu ON neu.id = alt.id
-WHERE alt.exported = 0 AND neu.exported = 1 AND ABS(neu.rate - alt.rate) > 0.004;
+WHERE ABS(neu.rate - alt.rate) > 0.004;
 ```
 
-Sie zeigt auch Beträge, die jemand zwischen Sicherung und Abrechnen absichtlich geändert hat, und keine Einträge, die
-bei der Sicherung schon abgerechnet waren oder noch fehlten.
+Sie zeigt auch Beträge, die jemand seit der Sicherung absichtlich geändert hat. Was vor der Sicherung geändert wurde und
+was darin noch fehlte, zeigt sie nicht.
 
 ## Als CSV herunterladen
 

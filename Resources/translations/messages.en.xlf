@@ -220,11 +220,11 @@
       </trans-unit>
       <trans-unit id="a055" resname="abrechnung.check.found">
         <source>abrechnung.check.found</source>
-        <target>{1}1 billed entry with an amount of 0|[0,Inf[%count% billed entries with an amount of 0</target>
+        <target>{1}1 entry with an amount of 0|[0,Inf[%count% entries with an amount of 0</target>
       </trans-unit>
       <trans-unit id="a056" resname="abrechnung.check.reason">
         <source>abrechnung.check.reason</source>
-        <target>They have a duration, but amount and hourly rate are 0. Either the hourly rate was never set, or billing with version 1.1.1 or older set the amount to 0. Please compare with the invoice or a backup.</target>
+        <target>Either they never had an amount, or billing with version 1.1.1 or older set it to 0. Kimai does not store the difference. Please compare with the invoice or a backup. Open entries may have been billed and reopened before.</target>
       </trans-unit>
       <trans-unit id="a057" resname="abrechnung.check.column.id">
         <source>abrechnung.check.column.id</source>
@@ -264,11 +264,39 @@
       </trans-unit>
       <trans-unit id="a066" resname="abrechnung.check.undetectable">
         <source>abrechnung.check.undetectable</source>
-        <target>Amounts that billing turned into anything but 0 (the user's hourly rate, rounded times). They look like any other entry; only a comparison with an old backup shows them.</target>
+        <target>Amounts that billing turned into anything but 0 (hourly rate of the user, customer, project or activity, rounded times). They look like any other entry; only a comparison with an old backup shows them.</target>
       </trans-unit>
       <trans-unit id="a067" resname="abrechnung.check.without_rate">
         <source>abrechnung.check.without_rate</source>
-        <target>Entries with an amount but without an hourly rate: %count%. Only these could lose their amount completely; if there still are some, billed ones may have been among them.</target>
+        <target>Entries with an amount but without a stored rate: %count%. Billing replaced the amount of such entries. If there still are some, billed ones may have been among them; 0 does not prove that nothing was changed.</target>
+      </trans-unit>
+      <trans-unit id="a068" resname="abrechnung.check.column.state">
+        <source>abrechnung.check.column.state</source>
+        <target>Status</target>
+      </trans-unit>
+      <trans-unit id="a069" resname="abrechnung.check.column.reason">
+        <source>abrechnung.check.column.reason</source>
+        <target>Reason</target>
+      </trans-unit>
+      <trans-unit id="a070" resname="abrechnung.check.open">
+        <source>abrechnung.check.open</source>
+        <target>open</target>
+      </trans-unit>
+      <trans-unit id="a071" resname="abrechnung.check.billed">
+        <source>abrechnung.check.billed</source>
+        <target>billed</target>
+      </trans-unit>
+      <trans-unit id="a072" resname="abrechnung.check.reason.duration">
+        <source>abrechnung.check.reason.duration</source>
+        <target>Duration 0</target>
+      </trans-unit>
+      <trans-unit id="a073" resname="abrechnung.check.reason.fixed_rate">
+        <source>abrechnung.check.reason.fixed_rate</source>
+        <target>Fixed rate 0</target>
+      </trans-unit>
+      <trans-unit id="a074" resname="abrechnung.check.reason.hourly_rate">
+        <source>abrechnung.check.reason.hourly_rate</source>
+        <target>Hourly rate 0</target>
       </trans-unit>
       <trans-unit id="a100" resname="abrechnung.all_customers">
         <source>abrechnung.all_customers</source>
