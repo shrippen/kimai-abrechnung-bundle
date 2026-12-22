@@ -110,6 +110,27 @@ docker restart CONTAINER</div></section>
   <h2 lang="en">Changes</h2><h2 lang="de">Änderungen</h2>
   <p lang="en">What each release brought, newest first. Every release adds an entry here and the same notes on the release page.</p><p lang="de">Was jede Version gebracht hat, die neueste zuerst. Jede Version bekommt hier einen Eintrag und dieselben Notizen auf der Release-Seite.</p>
   <ol class="changelog">
+    <li class="release" id="v1.2.0">
+      <div class="release-head"><b class="release-version">1.2.0</b><time datetime="2026-12-22"><span lang="en">22 Dec 2026</span><span lang="de">22. Dez. 2026</span></time></div>
+      <div class="release-body">
+        <p class="release-lead"><span lang="en">Entries without an amount stand out, the sums can be downloaded, and the menu shows what is still open.</span><span lang="de">Einträge ohne Betrag fallen auf, die Summen lassen sich herunterladen, und das Menü zeigt, was noch offen ist.</span></p>
+        <div class="release-group" data-kind="new"><h3><span lang="en">New</span><span lang="de">Neu</span></h3><ul>
+          <li><span lang="en">Open entries with an amount of 0 carry a warning, and the message after billing names them: usually a rate is missing. They can be billed all the same.</span><span lang="de">Offene Einträge mit Betrag 0 tragen eine Warnung, und die Meldung nach dem Abrechnen nennt sie: Meist fehlt ein Stundensatz. Abrechnen lassen sie sich trotzdem.</span></li>
+          <li><span lang="en">Each customer shows the date of the oldest open entry.</span><span lang="de">Jeder Kunde zeigt das Datum des ältesten offenen Eintrags.</span></li>
+          <li><span lang="en"><strong>Download as CSV</strong> saves the sums per project (customer, project, hours, amount, currency) with the filter and the rights of the page.</span><span lang="de"><strong>Als CSV herunterladen</strong> speichert die Summen je Projekt (Kunde, Projekt, Stunden, Betrag, Währung) mit Filter und Rechten der Seite.</span></li>
+          <li><span lang="en">The menu item shows the number of open entries.</span><span lang="de">Der Menüpunkt zeigt die Anzahl offener Einträge.</span></li>
+          <li><span lang="en">System admins see a notice when a newer version is out.</span><span lang="de">System-Admins sehen einen Hinweis, wenn es eine neuere Version gibt.</span></li>
+        </ul></div>
+        <div class="release-group" data-kind="fixed"><h3><span lang="en">Fixed</span><span lang="de">Behoben</span></h3><ul>
+          <li><span lang="en">Without JavaScript, the list keeps its sorting after billing, and a saved default filter no longer replaces the one in use.</span><span lang="de">Ohne JavaScript behält die Liste nach dem Abrechnen ihre Sortierung, und ein gespeicherter Standardfilter ersetzt nicht mehr den benutzten.</span></li>
+        </ul></div>
+        <div class="release-group" data-kind="note"><h3><span lang="en">Note</span><span lang="de">Hinweis</span></h3><ul>
+          <li><span lang="en">For the notice, the browser of users with the right <code>plugins</code> asks <code>https://shrippen.github.io/versions.json</code>. GitHub sees the address of your Kimai, nothing else from it. Turn it off under <strong>System › Settings › Billing</strong>.</span><span lang="de">Für den Hinweis fragt der Browser von Benutzern mit dem Recht <code>plugins</code> <code>https://shrippen.github.io/versions.json</code> ab. GitHub sieht dabei die Adresse dieses Kimai, sonst nichts daraus. Abschalten unter <strong>System › Einstellungen › Abrechnung</strong>.</span></li>
+          <li><span lang="en">An <strong>Undo</strong> that is still open during the update can no longer be used; reopen the entries under status <strong>Billed</strong>.</span><span lang="de">Ein beim Update noch offenes <strong>Rückgängig</strong> geht danach nicht mehr; die Einträge lassen sich unter Status <strong>Abgerechnet</strong> zurücknehmen.</span></li>
+        </ul></div>
+        <a class="release-notes" href="https://github.com/shrippen/kimai-abrechnung-bundle/compare/v1.1.1...v1.2.0"><span lang="en">All changes since 1.1.1 →</span><span lang="de">Alle Änderungen seit 1.1.1 →</span></a>
+      </div>
+    </li>
     <li class="release" id="v1.1.1">
       <div class="release-head"><b class="release-version">1.1.1</b><time datetime="2026-10-29"><span lang="en">29 Oct 2026</span><span lang="de">29. Okt. 2026</span></time></div>
       <div class="release-body">
@@ -133,6 +154,8 @@ docker restart CONTAINER</div></section>
         <a class="release-notes" href="https://github.com/shrippen/kimai-abrechnung-bundle/compare/v1.0.0...v1.1.0"><span lang="en">All changes since 1.0.0 →</span><span lang="de">Alle Änderungen seit 1.0.0 →</span></a>
       </div>
     </li>
+  </ol>
+  <details class="changelog-more"><summary><span lang="en">Older releases</span><span lang="de">Ältere Versionen</span></summary><ol class="changelog">
     <li class="release" id="v1.0.0">
       <div class="release-head"><b class="release-version">1.0.0</b><time datetime="2026-09-01"><span lang="en">1 Sep 2026</span><span lang="de">1. Sep. 2026</span></time></div>
       <div class="release-body">
@@ -149,7 +172,7 @@ docker restart CONTAINER</div></section>
         </ul></div>
       </div>
     </li>
-  </ol>
+  </ol></details>
 </section>
 </main>
 
@@ -164,7 +187,7 @@ docker restart CONTAINER</div></section>
       <div><h4><span lang="en">Source</span><span lang="de">Quelltext</span></h4><a href="https://github.com/shrippen/kimai-abrechnung-bundle">GitHub</a><a href="https://github.com/shrippen/kimai-abrechnung-bundle/issues">Issues</a></div>
     </nav>
   </div>
-  <div class="foot-meta"><p>GPL-3.0-or-later · shrippen · <a href="#changes">v1.1.1</a></p></div>
+  <div class="foot-meta"><p>GPL-3.0-or-later · shrippen · <a href="#changes">v1.2.0</a></p></div>
 </footer>
 
 </body>

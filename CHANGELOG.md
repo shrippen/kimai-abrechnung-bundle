@@ -3,6 +3,60 @@
 Release notes, newest first. Each section is the text of the release on Gitea and GitHub and the
 entry in `#changes` on the landing page (`docs/index.html`).
 
+## [1.2.0] — 2026-12-22
+
+### English
+
+Entries without an amount stand out, the sums can be downloaded, and the menu shows what is still open.
+
+#### New
+- Open entries with an amount of 0 carry a warning, and the message after billing names them:
+  usually a rate is missing. They can be billed all the same.
+- Each customer shows the date of the oldest open entry.
+- "Download as CSV" saves the sums per project (customer, project, hours, amount, currency) with the
+  filter and the rights of the page.
+- The menu item shows the number of open entries.
+- System admins see a notice when a newer version is out.
+
+#### Fixed
+- Without JavaScript, the list keeps its sorting after billing, and a saved default filter no longer
+  replaces the one in use.
+
+#### Note
+- For the notice, the browser of users with the right `plugins` asks
+  `https://shrippen.github.io/versions.json`. GitHub sees the address of your Kimai, nothing else from
+  it. Turn it off under "System › Settings › Billing".
+- An "Undo" that is still open during the update can no longer be used; reopen the entries under
+  status "Billed".
+
+All changes: https://github.com/shrippen/kimai-abrechnung-bundle/compare/v1.1.1...v1.2.0
+
+### Deutsch
+
+Einträge ohne Betrag fallen auf, die Summen lassen sich herunterladen, und das Menü zeigt, was noch offen ist.
+
+#### Neu
+- Offene Einträge mit Betrag 0 tragen eine Warnung, und die Meldung nach dem Abrechnen nennt sie:
+  Meist fehlt ein Stundensatz. Abrechnen lassen sie sich trotzdem.
+- Jeder Kunde zeigt das Datum des ältesten offenen Eintrags.
+- „Als CSV herunterladen“ speichert die Summen je Projekt (Kunde, Projekt, Stunden, Betrag, Währung)
+  mit Filter und Rechten der Seite.
+- Der Menüpunkt zeigt die Anzahl offener Einträge.
+- System-Admins sehen einen Hinweis, wenn es eine neuere Version gibt.
+
+#### Behoben
+- Ohne JavaScript behält die Liste nach dem Abrechnen ihre Sortierung, und ein gespeicherter
+  Standardfilter ersetzt nicht mehr den benutzten.
+
+#### Hinweis
+- Für den Hinweis fragt der Browser von Benutzern mit dem Recht `plugins`
+  `https://shrippen.github.io/versions.json` ab. GitHub sieht dabei die Adresse dieses Kimai, sonst
+  nichts daraus. Abschalten unter „System › Einstellungen › Abrechnung“.
+- Ein beim Update noch offenes „Rückgängig“ geht danach nicht mehr; die Einträge lassen sich unter
+  Status „Abgerechnet“ zurücknehmen.
+
+Alle Änderungen: https://github.com/shrippen/kimai-abrechnung-bundle/compare/v1.1.1...v1.2.0
+
 ## [1.1.1] — 2026-10-29
 
 ### English
