@@ -55,6 +55,15 @@ final class BillingService
     }
 
     /**
+     * A billable entry worth nothing: most likely its hourly rate is missing. Always false for who may not
+     * see the amount. Entries meant to be free are not billable and never get here.
+     */
+    public function lacksAmount(Timesheet $timesheet): bool
+    {
+        return $timesheet->isBillable() && $timesheet->getRate() === 0.0 && $this->security->isGranted('view_rate', $timesheet);
+    }
+
+    /**
      * @param int[] $ids
      * @param string $skippedKey message for the entries $isAllowed or the permission rejects
      * @param callable(Timesheet): bool $isAllowed
@@ -64,6 +73,7 @@ final class BillingService
         $exported = $action->isExported();
         $states = $changed = $skipped = $failed = $modified = [];
         $timesheets = $this->repository->findByIds($ids);
+        $withoutAmount = 0;
 
         foreach ($ids as $id) {
             $timesheet = $timesheets[$id] ?? null;
@@ -83,6 +93,7 @@ final class BillingService
                 $states[$id] = $exported;
                 $changed[] = $id;
                 $modified[$id] = $timesheet->getModifiedAt()?->getTimestamp();
+                $withoutAmount += $exported && $this->lacksAmount($timesheet) ? 1 : 0;
             } catch (\Exception $ex) {
                 $this->logger->critical($ex->getMessage());
                 $failed[] = $id;
@@ -91,6 +102,7 @@ final class BillingService
 
         $message = $this->describe([
             $exported ? 'abrechnung.result.marked' : 'abrechnung.result.unmarked' => \count($changed),
+            'abrechnung.result.no_amount' => $withoutAmount,
             $skippedKey => \count($skipped),
             'abrechnung.result.failed' => \count($failed),
         ]);

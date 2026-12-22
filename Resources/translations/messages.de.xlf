@@ -170,6 +170,22 @@
         <source>abrechnung.result.conflict</source>
         <target>{1}1 Eintrag nicht zurückgesetzt: seitdem geändert|[0,Inf[%count% Einträge nicht zurückgesetzt: seitdem geändert</target>
       </trans-unit>
+      <trans-unit id="a043" resname="abrechnung.no_amount">
+        <source>abrechnung.no_amount</source>
+        <target>Kein Betrag, meist fehlt der Stundensatz</target>
+      </trans-unit>
+      <trans-unit id="a044" resname="abrechnung.no_amount_hint">
+        <source>abrechnung.no_amount_hint</source>
+        <target>{1}1 offener Eintrag ohne Betrag|[0,Inf[%count% offene Einträge ohne Betrag</target>
+      </trans-unit>
+      <trans-unit id="a045" resname="abrechnung.no_amount_why">
+        <source>abrechnung.no_amount_why</source>
+        <target>Meist fehlt der Stundensatz. Er lässt sich vor dem Abrechnen im Eintrag nachtragen. Was nichts kosten soll, im Eintrag auf „nicht abrechenbar“ stellen, dann steht es nicht mehr hier. Abrechnen geht auch ohne Betrag.</target>
+      </trans-unit>
+      <trans-unit id="a046" resname="abrechnung.result.no_amount">
+        <source>abrechnung.result.no_amount</source>
+        <target>davon %count% ohne Betrag</target>
+      </trans-unit>
       <trans-unit id="a100" resname="abrechnung.all_customers">
         <source>abrechnung.all_customers</source>
         <target>Alle Kunden</target>

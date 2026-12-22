@@ -64,9 +64,9 @@ final class World
             $seconds = $hours === null ? null : $hours * 3600;
             $end = $seconds === null ? null : date('Y-m-d H:i:s', strtotime($begin . ' UTC') + $seconds);
             $this->run(
-                'INSERT INTO kimai2_timesheet (user, activity_id, project_id, start_time, end_time, duration, rate, exported, billable, timezone, date_tz, description, modified_at)
-                 SELECT id, 1, ?, ?, ?, ?, ?, ?, ?, "UTC", DATE(?), ?, "2025-06-01" FROM kimai2_users WHERE username = ?',
-                [$project, $begin, $end, $seconds, $rate, $exported, $billable, $begin, 'Entry ' . $name, $user]
+                'INSERT INTO kimai2_timesheet (user, activity_id, project_id, start_time, end_time, duration, rate, hourly_rate, exported, billable, timezone, date_tz, description, modified_at)
+                 SELECT id, 1, ?, ?, ?, ?, ?, ?, ?, ?, "UTC", DATE(?), ?, "2025-06-01" FROM kimai2_users WHERE username = ?',
+                [$project, $begin, $end, $seconds, $rate, $hours === null ? null : $rate / $hours, $exported, $billable, $begin, 'Entry ' . $name, $user]
             );
             $this->ids[$name] = (int) $this->pdo->lastInsertId();
         }
@@ -97,6 +97,14 @@ final class World
         return array_map(fn (mixed $id) => (string) array_search((int) $id, $this->ids, true), $ids);
     }
 
+    /**
+     * @return array<int, array<string, mixed>> duration and amount of every entry
+     */
+    public function amounts(): array
+    {
+        return $this->run('SELECT id, duration, rate, billable FROM kimai2_timesheet ORDER BY id')->fetchAll(PDO::FETCH_ASSOC);
+    }
+
     /** Somebody else changes the entry later on. */
     public function touch(string $name): void
     {
@@ -113,6 +121,14 @@ final class World
     public function giveTo(string $name, string $user): void
     {
         $this->run('UPDATE kimai2_timesheet SET user = (SELECT id FROM kimai2_users WHERE username = ?) WHERE id = ?', [$user, $this->id($name)]);
+    }
+
+    /** Nobody has set an hourly rate. */
+    public function dropRate(string ...$names): void
+    {
+        foreach ($names as $name) {
+            $this->run('UPDATE kimai2_timesheet SET rate = 0, hourly_rate = 0 WHERE id = ?', [$this->id($name)]);
+        }
     }
 
     public function userId(string $user): int

@@ -6,7 +6,8 @@ use App\Entity\Timesheet;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 /**
- * Groups entries by customer and project, with sums and with what the current user may do with each entry.
+ * Groups entries by customer and project, with sums, entries that lack an amount, and what the
+ * current user may do with each entry.
  */
 final class ItemGrouper
 {
@@ -15,13 +16,16 @@ final class ItemGrouper
         'duration' => 0,
         'amount' => 0.0,
         'rate_hidden' => false,
+        'no_amount' => 0,
         'markable_ids' => [],
         'unmarkable_ids' => [],
         'selectable_ids' => [],
     ];
 
-    public function __construct(private readonly AuthorizationCheckerInterface $security)
-    {
+    public function __construct(
+        private readonly AuthorizationCheckerInterface $security,
+        private readonly BillingService $billingService,
+    ) {
     }
 
     /**
@@ -65,6 +69,7 @@ final class ItemGrouper
                 'count' => \count($items),
                 'amounts' => $amounts,
                 'rate_hidden' => $all['rate_hidden'],
+                'no_amount' => $all['no_amount'],
                 'customers' => \count($groups),
             ],
             'markable_ids' => $all['markable_ids'],
@@ -81,6 +86,7 @@ final class ItemGrouper
 
         return [
             'rate_visible' => $this->security->isGranted('view_rate', $item),
+            'no_amount' => !$item->isExported() && $this->billingService->lacksAmount($item),
             'can_edit' => $this->security->isGranted('edit', $item),
             'can_mark' => $canExport && !$item->isExported(),
             'can_unmark' => $canExport && $item->isExported() && $this->security->isGranted('edit_exported_timesheet'),
@@ -100,6 +106,8 @@ final class ItemGrouper
         } else {
             $group['rate_hidden'] = true;
         }
+
+        $group['no_amount'] += (int) $row['no_amount'];
 
         if ($row['can_mark']) {
             $group['markable_ids'][] = $item->getId();

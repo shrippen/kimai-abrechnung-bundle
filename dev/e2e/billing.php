@@ -106,6 +106,27 @@ function testOldLinksStillWork(World $world, Closure $as): void
     }
 }
 
+function testWarnsOfEntriesWithoutAmount(World $world, Closure $as): void
+{
+    $warnings = fn (string $user, string $filter = '') => substr_count($as($user)->page($filter . '&performSearch=1')['body'], 'data-kpu-status="warning"');
+
+    // mia_free costs nothing on purpose (not billable), so there is nothing to warn of yet
+    same(0, $warnings('admin', 'state=all'), 'warnings');
+
+    $world->dropRate('mia_may', 'mia_billed', 'kim_may');
+    same([2, 2, 0, 1], [$warnings('admin'), $warnings('admin', 'state=all'), $warnings('admin', 'state=billed'), $warnings('lead')], 'warnings');
+    same(0, $warnings('kim'), 'warning without view_rate');
+    foreach (['en' => '2 open entries without an amount', 'de' => '2 offene Einträge ohne Betrag'] as $locale => $hint) {
+        same(true, str_contains($as('admin')->get("/$locale/abrechnung?performSearch=1")['body'], $hint), $hint);
+    }
+
+    // billed all the same, the answer says so
+    $answer = $as('admin')->set('mark', $world->ids('mia_april', 'mia_may'));
+    outcome(200, ['mia_april', 'mia_may', 'mia_billed'], $answer, $world);
+    same('2 entries marked as billed · 1 of them without an amount', $answer['json']['message'], 'message');
+    same('1 entry marked as billed', $as('kim')->set('mark', $world->ids('kim_may'))['json']['message'], 'message without view_rate');
+}
+
 // ── Bill ──
 
 function testButtonsCarryTheirOwnEntries(World $world, Closure $as): void
@@ -150,6 +171,17 @@ function testBillSeveralEntriesTwice(World $world, Closure $as): void
     $again = $as('admin')->set('mark', $ids);
     outcome(200, $exported, $again, $world);
     same([[], null], [$again['json']['changed'], $again['json']['undo']], 'second click');
+}
+
+function testBillKeepsAmounts(World $world, Closure $as): void
+{
+    // Kimai calculates duration and amount anew whenever an entry is saved
+    $before = $world->amounts();
+    $answer = $as('admin')->set('mark', $world->ids('mia_april', 'mia_may', 'mia_print', 'ben_may', 'kim_may'));
+    same($before, $world->amounts(), 'amounts after billing');
+
+    $as('admin')->undo($answer['json']['undo']);
+    same($before, $world->amounts(), 'amounts after undo');
 }
 
 function testBillSkipsForeignEntries(World $world, Closure $as): void

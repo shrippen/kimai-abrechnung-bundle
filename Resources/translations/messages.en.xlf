@@ -170,6 +170,22 @@
         <source>abrechnung.result.conflict</source>
         <target>{1}1 entry not reverted: changed in the meantime|[0,Inf[%count% entries not reverted: changed in the meantime</target>
       </trans-unit>
+      <trans-unit id="a043" resname="abrechnung.no_amount">
+        <source>abrechnung.no_amount</source>
+        <target>No amount, usually the hourly rate is missing</target>
+      </trans-unit>
+      <trans-unit id="a044" resname="abrechnung.no_amount_hint">
+        <source>abrechnung.no_amount_hint</source>
+        <target>{1}1 open entry without an amount|[0,Inf[%count% open entries without an amount</target>
+      </trans-unit>
+      <trans-unit id="a045" resname="abrechnung.no_amount_why">
+        <source>abrechnung.no_amount_why</source>
+        <target>Usually the hourly rate is missing. It can be added in the entry before billing. Set work that is free of charge to “not billable” in the entry, then it no longer appears here. Billing works without an amount, too.</target>
+      </trans-unit>
+      <trans-unit id="a046" resname="abrechnung.result.no_amount">
+        <source>abrechnung.result.no_amount</source>
+        <target>%count% of them without an amount</target>
+      </trans-unit>
       <trans-unit id="a100" resname="abrechnung.all_customers">
         <source>abrechnung.all_customers</source>
         <target>All customers</target>
