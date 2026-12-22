@@ -2,6 +2,3 @@
 # never grow; a raised or new entry needs its reason in the PR. Rewrite with --update.
 # Lines: exclude<TAB>glob | path<TAB>function or - for the file<TAB>metric=value ...
 exclude	Resources/views/_kit/*
-Controller/AbrechnungController.php	AbrechnungController::buildGroups	length=100
-Controller/AbrechnungController.php	AbrechnungController::index	ccn=19 length=130
-Controller/AbrechnungController.php	AbrechnungController::undo	ccn=23 length=102

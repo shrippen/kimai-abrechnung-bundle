@@ -271,6 +271,10 @@ function testUndoLeavesChangedEntries(World $world, Closure $as): void
     $undo = $as('admin')->set('mark', $world->ids('mia_print'))['json']['undo'];
     $world->touch('mia_print');
     outcome(409, ['mia_may', 'mia_print', 'mia_billed'], $as('admin')->undo($undo), $world);
+
+    $undo = $as('admin')->set('mark', $world->ids('ben_may'))['json']['undo'];
+    $world->reopen('ben_may');
+    outcome(409, ['mia_may', 'mia_print', 'mia_billed'], $as('admin')->undo($undo), $world);
 }
 
 function testUndoStillNeedsPermission(World $world, Closure $as): void

@@ -72,4 +72,20 @@ class OpenItemsRepository
 
         return $items;
     }
+
+    /**
+     * Without any permission check: the caller checks each entry.
+     *
+     * @param int[] $ids
+     * @return array<int, Timesheet> by id
+     */
+    public function findByIds(array $ids): array
+    {
+        $timesheets = [];
+        foreach ($this->timesheetRepository->findBy(['id' => $ids]) as $timesheet) {
+            $timesheets[$timesheet->getId()] = $timesheet;
+        }
+
+        return $timesheets;
+    }
 }

@@ -103,6 +103,12 @@ final class World
         $this->run('UPDATE kimai2_timesheet SET description = "changed", modified_at = modified_at + INTERVAL 5 SECOND WHERE id = ?', [$this->id($name)]);
     }
 
+    /** Somebody reopens the entry within the same second, so modified_at does not show it. */
+    public function reopen(string $name): void
+    {
+        $this->run('UPDATE kimai2_timesheet SET exported = 0 WHERE id = ?', [$this->id($name)]);
+    }
+
     /** Hands the entry to another user, without a trace in modified_at. */
     public function giveTo(string $name, string $user): void
     {

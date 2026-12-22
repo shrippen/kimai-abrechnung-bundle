@@ -15,7 +15,7 @@ plugin has no tables of its own; it reads and changes Kimai's entries.
 | Path | Its one task |
 |---|---|
 | `Controller/AbrechnungController.php` | The page and its actions (bill, undo, reopen): reads the request, asks for the work, builds the answer as page or JSON. |
-| `Service/` (target; does not exist yet) | The work, one class per task: setting the export state of entries with its permission check and result message; grouping entries by customer and project with sums; the undo entries kept in the session. |
+| `Service/` | The work, one class per task: `BillingService` sets the export state of entries with its permission check and result message; `ItemGrouper` groups entries by customer and project with sums; `UndoStore` keeps the undo entries in the session. |
 | `Repository/Query/AbrechnungQuery.php` | The filter of the page: customers, users, search term, state, period, sorting. The one place that knows which fields a filter has, their limits and defaults. |
 | `Repository/OpenItemsRepository.php` | Every query for Kimai's entries: the list for a filter, entries by id. |
 | `Form/AbrechnungToolbarForm.php` | The filter as the toolbar form of the page. |
@@ -74,14 +74,6 @@ plugin has no tables of its own; it reads and changes Kimai's entries.
 
 ## Known deviations
 
-- There is no `Service/`: the controller builds the page, computes the navigation,
-  groups and sums, changes the export state and keeps the undo entries, in one file of
-  more than 600 lines (`AUDIT.md`, finding 4).
-- The controller loads entries from Kimai's repository itself for bill and undo
-  (`AUDIT.md`, finding 5).
-- The export link picks its filter fields by hand (`AUDIT.md`, finding 2).
-- Bill and undo run the same steps twice (`AUDIT.md`, finding 3).
 - The template writes the bill and reopen buttons six times (`AUDIT.md`, finding 6).
-- Three constants of the controller are public without need (`AUDIT.md`, finding 9).
 - No rule has a test that runs without Kimai; `dev/e2e/` checks them end to end
   (`AUDIT.md`, finding 7).
