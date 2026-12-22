@@ -18,9 +18,9 @@ Entries without an amount stand out, the sums can be downloaded, and the menu sh
   filter and the rights of the page.
 - The menu item shows the number of open entries.
 - System admins see a notice when a newer version is out.
-- The console command `kimai:bundle:abrechnung:check-amounts` lists entries whose amount may have fallen
-  to 0 with an older version. It only reads; how to run it and what it cannot find:
-  https://github.com/shrippen/kimai-abrechnung-bundle/blob/main/docs/abrechnung.md
+- `bin/console kimai:bundle:abrechnung:check-amounts` lists entries whose amount may have fallen to 0 with
+  an older version. It only reads, and its output says what it cannot find. Comparing with a backup
+  (in German): https://github.com/shrippen/kimai-abrechnung-bundle/blob/main/docs/abrechnung.md
 
 #### Fixed
 - Billing never changes times or amounts. Kimai calculated them anew: an entry with an amount but
@@ -52,9 +52,9 @@ Einträge ohne Betrag fallen auf, die Summen lassen sich herunterladen, und das 
   mit Filter und Rechten der Seite.
 - Der Menüpunkt zeigt die Anzahl offener Einträge.
 - System-Admins sehen einen Hinweis, wenn es eine neuere Version gibt.
-- Der Konsolenbefehl `kimai:bundle:abrechnung:check-amounts` listet Einträge, deren Betrag mit einer
-  älteren Version auf 0 gefallen sein kann. Er liest nur; Aufruf und was er nicht findet:
-  https://github.com/shrippen/kimai-abrechnung-bundle/blob/main/docs/abrechnung.md
+- `bin/console kimai:bundle:abrechnung:check-amounts --locale=de` listet Einträge, deren Betrag mit einer
+  älteren Version auf 0 gefallen sein kann. Der Befehl liest nur und sagt, was er nicht findet. Vergleich
+  mit einer Sicherung: https://github.com/shrippen/kimai-abrechnung-bundle/blob/main/docs/abrechnung.md
 
 #### Behoben
 - Abrechnen ändert nie Zeiten oder Beträge. Kimai rechnete sie neu: Ein Eintrag mit Betrag, aber ohne
