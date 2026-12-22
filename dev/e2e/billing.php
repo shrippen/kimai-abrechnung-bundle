@@ -41,14 +41,33 @@ function testPeriodKeepsItsBounds(World $world, Closure $as): void
 {
     same($world->ids('ben_may', 'kim_may', 'mia_print', 'mia_may'), $as('admin')->page('period=2025-05&performSearch=1')['ids'], 'May');
     same($world->ids('mia_april'), $as('admin')->page('period=2025-04&performSearch=1')['ids'], 'April');
+    same(5, count($as('admin')->page('period=2025&performSearch=1')['ids']), '2025');
     same([], $as('admin')->page('period=2024&performSearch=1')['ids'], '2024');
+}
+
+function testFilterNarrowsTheList(World $world, Closure $as): void
+{
+    $filters = [
+        'customers[]=2' => ['ben_may', 'kim_may'],
+        'users[]=' . $world->userId('mia') => ['mia_print', 'mia_april', 'mia_may'],
+        'searchTerm=mia_may' => ['mia_may'],
+        'order=DESC' => ['kim_may', 'ben_may', 'mia_print', 'mia_may', 'mia_april'],
+        'orderBy=rate&order=DESC&customers[]=2' => ['ben_may', 'kim_may'],
+        'orderBy=duration&customers[]=2' => ['kim_may', 'ben_may'],
+        'orderBy=user&order=DESC&customers[]=2' => ['kim_may', 'ben_may'],
+    ];
+    foreach ($filters as $filter => $names) {
+        same($world->ids(...$names), $as('admin')->page($filter . '&performSearch=1')['ids'], $filter);
+    }
 }
 
 function testSumsMatchTheEntries(World $world, Closure $as): void
 {
-    $body = $as('admin')->page()['body'];
-    foreach (['€480.50', 'CHF 499.00', '€240.00', '€240.50'] as $sum) {
-        same(true, str_contains(str_replace("\u{a0}", ' ', html_entity_decode($body)), $sum), "sum $sum on the page");
+    $text = preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($as('admin')->page()['body'])));
+
+    // all: 11 h; Alpenblick: 4 + 1 h; Nordlicht: 1 + 2 + 3 h, of these "Webseite" 1 + 2 h
+    foreach (['Alpenblick Test AG 5:00CHF 499.00', 'Nordlicht Test GmbH 6:00€480.50', 'Webseite 3:00€240.00', 'Broschüre 3:00€240.50', '11:00 in 5 entries', '€480.50 · CHF 499.00'] as $sum) {
+        same(true, str_contains($text, $sum), "\"$sum\" on the page");
     }
 }
 
@@ -58,6 +77,28 @@ function testListKeepsToTheTeam(World $world, Closure $as): void
 }
 
 // ── Bill ──
+
+function testButtonsCarryTheirOwnEntries(World $world, Closure $as): void
+{
+    $sets = [
+        ['ben_may', 'kim_may'], ['ben_may', 'kim_may'], ['ben_may'], ['kim_may'],       // Alpenblick, Messestand
+        ['mia_april', 'mia_may', 'mia_print'],                                          // Nordlicht
+        ['mia_print'], ['mia_print'],                                                   // Broschüre
+        ['mia_april', 'mia_may'], ['mia_april'], ['mia_may'],                           // Webseite
+    ];
+    $expected = array_map(fn (array $names) => $world->ids(...$names), $sets);
+
+    $buttons = $as('admin')->buttons('mark', 'state=all&performSearch=1');
+    // the page action comes twice: icon and phone menu
+    foreach (array_splice($buttons, 0, 2) as $everything) {
+        sort($everything);
+        same($world->ids('mia_april', 'mia_may', 'mia_print', 'ben_may', 'kim_may'), $everything, 'bill all visible');
+    }
+    same($expected, $buttons, 'bill buttons');
+
+    same(array_fill(0, 3, $world->ids('mia_billed')), $as('admin')->buttons('unmark', 'state=all&performSearch=1'), 'reopen buttons');
+    same([], $as('lead')->buttons('unmark', 'state=all&performSearch=1'), 'reopen buttons without the right');
+}
 
 function testBillOneEntry(World $world, Closure $as): void
 {
@@ -200,6 +241,15 @@ function testUndoLeavesChangedEntries(World $world, Closure $as): void
     $undo = $as('admin')->set('mark', $world->ids('mia_print'))['json']['undo'];
     $world->touch('mia_print');
     outcome(409, ['mia_may', 'mia_print', 'mia_billed'], $as('admin')->undo($undo), $world);
+}
+
+function testUndoStillNeedsPermission(World $world, Closure $as): void
+{
+    // meanwhile the entry belongs to ben, whom lead does not lead
+    $undo = $as('lead')->set('mark', $world->ids('mia_may'))['json']['undo'];
+    $world->giveTo('mia_may', 'ben');
+
+    outcome(409, ['mia_may', 'mia_billed'], $as('lead')->undo($undo), $world);
 }
 
 // ── Reopen ──

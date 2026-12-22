@@ -103,6 +103,17 @@ final class World
         $this->run('UPDATE kimai2_timesheet SET description = "changed", modified_at = modified_at + INTERVAL 5 SECOND WHERE id = ?', [$this->id($name)]);
     }
 
+    /** Hands the entry to another user, without a trace in modified_at. */
+    public function giveTo(string $name, string $user): void
+    {
+        $this->run('UPDATE kimai2_timesheet SET user = (SELECT id FROM kimai2_users WHERE username = ?) WHERE id = ?', [$user, $this->id($name)]);
+    }
+
+    public function userId(string $user): int
+    {
+        return (int) $this->run('SELECT id FROM kimai2_users WHERE username = ?', [$user])->fetchColumn();
+    }
+
     /** Lets every undo entry of every session look $seconds older. */
     public function ageUndo(int $seconds): void
     {

@@ -42,6 +42,18 @@ final class Browser
         return $page + ['ids' => array_map('intval', $m[1])];
     }
 
+    /**
+     * The entries behind every "bill" or "reopen" button of the page, from top to bottom.
+     *
+     * @return array<int, int[]>
+     */
+    public function buttons(string $action, string $filter = 'performSearch=1'): array
+    {
+        preg_match_all('/data-kpu-post="[^"]*action=' . $action . '"[^>]*data-kpu-ids="([\d,]+)"/', html_entity_decode($this->page($filter)['body']), $m);
+
+        return array_map(fn (string $ids) => array_map('intval', explode(',', $ids)), $m[1]);
+    }
+
     /** The token kit.js would send, from any page with an entry the user may change. */
     public function token(): string
     {
