@@ -21,8 +21,8 @@ Entries without an amount stand out, the sums can be downloaded, and the menu sh
 
 #### Fixed
 - Billing never changes times or amounts. Kimai calculated them anew: an entry with an amount but
-  without an hourly rate, for example an imported one, fell to 0. Amounts already changed do not come
-  back.
+  without an hourly rate, for example an imported one, fell to 0 or to another amount. Amounts already
+  changed do not come back.
 - Without JavaScript, the list keeps its sorting after billing, and a saved default filter no longer
   replaces the one in use.
 
@@ -52,7 +52,8 @@ Einträge ohne Betrag fallen auf, die Summen lassen sich herunterladen, und das 
 
 #### Behoben
 - Abrechnen ändert nie Zeiten oder Beträge. Kimai rechnete sie neu: Ein Eintrag mit Betrag, aber ohne
-  Stundensatz, zum Beispiel ein importierter, fiel auf 0. Schon geänderte Beträge kommen nicht zurück.
+  Stundensatz, zum Beispiel ein importierter, fiel auf 0 oder auf einen anderen Betrag. Schon
+  geänderte Beträge kommen nicht zurück.
 - Ohne JavaScript behält die Liste nach dem Abrechnen ihre Sortierung, und ein gespeicherter
   Standardfilter ersetzt nicht mehr den benutzten.
 
