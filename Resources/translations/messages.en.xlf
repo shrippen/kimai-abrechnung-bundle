@@ -216,7 +216,7 @@
       </trans-unit>
       <trans-unit id="a054" resname="abrechnung.update_check_help">
         <source>abrechnung.update_check_help</source>
-        <target>The browser of administrators asks shrippen.github.io for the newest version, at most once a day. No data from Kimai is sent.</target>
+        <target>The browser of users with the right "plugins" asks shrippen.github.io for the newest version once a day, after an error again with the next page. GitHub sees the address of this Kimai, nothing else from it.</target>
       </trans-unit>
       <trans-unit id="a100" resname="abrechnung.all_customers">
         <source>abrechnung.all_customers</source>
