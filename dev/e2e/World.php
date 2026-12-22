@@ -98,11 +98,11 @@ final class World
     }
 
     /**
-     * @return array<int, array<string, mixed>> duration and amount of every entry
+     * @return array<int, array<string, mixed>> times and amounts of every entry
      */
     public function amounts(): array
     {
-        return $this->run('SELECT id, duration, rate, billable FROM kimai2_timesheet ORDER BY id')->fetchAll(PDO::FETCH_ASSOC);
+        return $this->run('SELECT id, start_time, end_time, duration, rate, internal_rate, hourly_rate, fixed_rate, billable FROM kimai2_timesheet ORDER BY id')->fetchAll(PDO::FETCH_ASSOC);
     }
 
     /** Somebody else changes the entry later on. */
@@ -129,6 +129,18 @@ final class World
         foreach ($names as $name) {
             $this->run('UPDATE kimai2_timesheet SET rate = 0, hourly_rate = 0 WHERE id = ?', [$this->id($name)]);
         }
+    }
+
+    /** Like an import: an amount without the hourly rate it came from. */
+    public function forgetHourlyRate(string $name): void
+    {
+        $this->run('UPDATE kimai2_timesheet SET hourly_rate = NULL WHERE id = ?', [$this->id($name)]);
+    }
+
+    /** Like an import: seconds in the times, and a duration that is not end minus begin. */
+    public function setOddTimes(string $name): void
+    {
+        $this->run('UPDATE kimai2_timesheet SET start_time = start_time + INTERVAL 7 SECOND, end_time = end_time + INTERVAL 42 SECOND, duration = 5400 WHERE id = ?', [$this->id($name)]);
     }
 
     public function renameProject(string $entry, string $name): void

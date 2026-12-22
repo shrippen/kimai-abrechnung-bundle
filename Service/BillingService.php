@@ -21,6 +21,7 @@ final class BillingService
     public function __construct(
         private readonly OpenItemsRepository $repository,
         private readonly TimesheetService $timesheetService,
+        private readonly AmountKeeper $amounts,
         private readonly AuthorizationCheckerInterface $security,
         private readonly TranslatorInterface $translator,
         private readonly LoggerInterface $logger,
@@ -89,7 +90,7 @@ final class BillingService
 
             try {
                 $timesheet->setExported($exported);
-                $this->timesheetService->saveTimesheet($timesheet);
+                $this->amounts->during($timesheet, fn () => $this->timesheetService->saveTimesheet($timesheet));
                 $states[$id] = $exported;
                 $changed[] = $id;
                 $modified[$id] = $timesheet->getModifiedAt()?->getTimestamp();

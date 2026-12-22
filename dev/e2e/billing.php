@@ -259,7 +259,9 @@ function testBillSeveralEntriesTwice(World $world, Closure $as): void
 
 function testBillKeepsAmounts(World $world, Closure $as): void
 {
-    // Kimai calculates duration and amount anew whenever an entry is saved
+    // Kimai calculates times and amounts anew whenever an entry is saved
+    $world->forgetHourlyRate('mia_may');
+    $world->setOddTimes('mia_print');
     $before = $world->amounts();
     $answer = $as('admin')->set('mark', $world->ids('mia_april', 'mia_may', 'mia_print', 'ben_may', 'kim_may'));
     same($before, $world->amounts(), 'amounts after billing');

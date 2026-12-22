@@ -15,9 +15,9 @@ plugin has no tables of its own; it reads and changes Kimai's entries.
 | Path | Its one task |
 |---|---|
 | `Controller/AbrechnungController.php` | The page, its actions (bill, undo, reopen) and its CSV download: reads the request, asks for the work, builds the answer as page, JSON or file. |
-| `Service/` | The work, one class per task: `BillingService` sets the export state of entries with its permission check and result message; `OpenItems` gives the page its entries and the menu their number; `ItemGrouper` groups entries by customer and project with sums; `CsvExport` writes these sums as CSV; `UpdateCheck` says whether the page may look for a newer version; `UndoStore` keeps the undo entries in the session. |
+| `Service/` | The work, one class per task: `BillingService` sets the export state of entries with its permission check and result message; `AmountKeeper` stops Kimai from calculating times and amounts anew meanwhile; `OpenItems` gives the page its entries and the menu their number; `ItemGrouper` groups entries by customer and project with sums; `CsvExport` writes these sums as CSV; `UpdateCheck` says whether the page may look for a newer version; `UndoStore` keeps the undo entries in the session. |
 | `Repository/Query/AbrechnungQuery.php` | The filter of the page: customers, users, search term, state, period, sorting. The one place that knows which fields a filter has, their limits and defaults. |
-| `Repository/OpenItemsRepository.php` | Every query for Kimai's entries: the list for a filter, entries by id. |
+| `Repository/OpenItemsRepository.php` | Every query for Kimai's entries: the list for a filter, entries by id, the number for the menu. |
 | `Form/AbrechnungToolbarForm.php` | The filter as the toolbar form of the page. |
 | `EventSubscriber/` | Hooks into Kimai: the menu entry, the page's actions (`Actions/`), the plugin's settings. |
 | `Resources/views/abrechnung/` | The page template. `Resources/views/_kit/` is the vendored Kimai plugin kit, never edited here. |

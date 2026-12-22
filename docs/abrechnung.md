@@ -23,6 +23,7 @@ Die Seite **Rechnungen › Abrechnung** zeigt alle abrechenbaren, beendeten Zeit
   Leiste **Abrechnen**.
 - Einzelne Einträge, ganze Projekte oder Kunden auch über das **…**-Menü der Zeile bzw. Gruppe.
 - **Alle sichtbaren abrechnen** oben rechts rechnet alle Einträge der aktuellen Auswahl ab.
+- Abrechnen, Rückgängig und Zurücknehmen ändern nur den Status; Zeiten und Beträge bleiben, wie sie sind.
 - Abgerechnete Einträge verschwinden aus der Liste. Der Hinweis oben bietet **Rückgängig** an: 15 Minuten lang, im selben
   Browser, nur für die eigene Aktion und nur, solange die Einträge seitdem nicht geändert wurden.
 - Unter Status **Abgerechnet** lassen sich Einträge mit **Zurücknehmen** wieder öffnen
