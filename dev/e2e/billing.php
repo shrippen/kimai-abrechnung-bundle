@@ -231,6 +231,7 @@ function testUndoOnlyItsOwnEntries(World $world, Closure $as): void
     $billed = ['mia_april', 'mia_may', 'mia_billed'];
 
     outcome(403, $billed, $as('admin')->undo($undo, $world->ids('mia_may', 'mia_billed')), $world);
+    outcome(403, $billed, $as('admin')->undo($undo, [0]), $world);
     outcome(400, $billed, $as('admin')->undo($undo, [], 'wrong'), $world);
     outcome(200, ['mia_april', 'mia_billed'], $as('admin')->undo($undo, $world->ids('mia_may')), $world);
 }

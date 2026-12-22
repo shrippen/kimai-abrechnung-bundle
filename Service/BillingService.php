@@ -44,7 +44,7 @@ final class BillingService
      * Takes one's own action back, only for entries still as that action left them. Needs no
      * edit_exported_timesheet: the exception of GUIDELINES 3.5 point 5, approved by the product owner.
      *
-     * @param int[] $ids entries of that action
+     * @param int[] $ids entries of that action, checked with UndoEntry::allows()
      */
     public function undo(UndoEntry $entry, array $ids): BillingResult
     {

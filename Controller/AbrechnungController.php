@@ -139,7 +139,8 @@ class AbrechnungController extends AbstractController
             return $this->refuse($request, 'abrechnung.invalid_action', Response::HTTP_BAD_REQUEST, 'invalid_action', $redirect);
         }
 
-        $ids = $this->getIds($request, 'ids', 'timesheets');
+        $raw = array_merge($request->request->all('ids'), $request->request->all('timesheets'));
+        $ids = array_values(array_unique(array_filter(array_map('intval', $raw), fn (int $id) => $id > 0)));
         if ($ids === []) {
             return $this->refuse($request, self::NO_SELECTION, Response::HTTP_BAD_REQUEST, 'no_selection', $redirect);
         }
@@ -186,9 +187,9 @@ class AbrechnungController extends AbstractController
             return $this->refuse($request, 'abrechnung.undo.expired', Response::HTTP_GONE);
         }
 
-        // (1) same user (e.g. not after "switch user" in the same browser session), (4) only the IDs of this action
-        $requested = $this->getIds($request, 'ids');
-        if ($entry->userId !== $this->getUser()->getId() || array_diff($requested, $entry->ids) !== []) {
+        // (1) same user, (4) only the IDs of this action; an invalid ID is refused, not ignored
+        $requested = array_values(array_unique(array_map('intval', $request->request->all('ids'))));
+        if (!$entry->allows($this->getUser()->getId(), $requested)) {
             return $this->refuse($request, 'abrechnung.undo.not_allowed', Response::HTTP_FORBIDDEN);
         }
 
@@ -199,16 +200,6 @@ class AbrechnungController extends AbstractController
         $this->undoStore->forget($undo);
 
         return $this->answer($request, $result, Response::HTTP_CONFLICT);
-    }
-
-    /**
-     * @return int[] positive, each once
-     */
-    private function getIds(Request $request, string ...$names): array
-    {
-        $raw = array_merge(...array_map(fn (string $name) => $request->request->all($name), $names));
-
-        return array_values(array_unique(array_filter(array_map('intval', $raw), fn (int $id) => $id > 0)));
     }
 
     private function wantsJson(Request $request): bool

@@ -19,4 +19,15 @@ final class UndoEntry
         public readonly array $modified,
     ) {
     }
+
+    /**
+     * Only the user who ran the action (e.g. not after "switch user" in the same browser session), and only
+     * for its entries.
+     *
+     * @param int[] $ids
+     */
+    public function allows(int $userId, array $ids): bool
+    {
+        return $userId === $this->userId && array_diff($ids, $this->ids) === [];
+    }
 }
