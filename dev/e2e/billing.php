@@ -119,6 +119,21 @@ function testMenuCountsOpenEntries(World $world, Closure $as): void
     same('', $as('kim')->menuCount(), 'nothing open');
 }
 
+function testUpdateHintCanBeTurnedOff(World $world, Closure $as): void
+{
+    $version = json_decode((string) file_get_contents(__DIR__ . '/../../composer.json'), true)['version'];
+    $hint = 'data-kpu-update="kimai-abrechnung" data-kpu-version="' . $version . '"';
+    $shown = fn (string $user) => str_contains($as($user)->page()['body'], $hint);
+
+    same([true, false], [$shown('admin'), $shown('lead')], 'on, only for the right "plugins"');
+
+    same(302, $as('admin')->saveSetting('abrechnung.update_check', null)['status'], 'saved');
+    same(false, $shown('admin'), 'turned off');
+
+    $as('admin')->saveSetting('abrechnung.update_check', '1');
+    same(true, $shown('admin'), 'turned on again');
+}
+
 function testCsvHoldsTheSumsOfTheList(World $world, Closure $as): void
 {
     $head = "\u{FEFF}Customer,Project,Hours,Amount,Currency";

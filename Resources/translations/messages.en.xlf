@@ -210,6 +210,14 @@
         <source>abrechnung.csv.currency</source>
         <target>Currency</target>
       </trans-unit>
+      <trans-unit id="a053" resname="abrechnung.update_check">
+        <source>abrechnung.update_check</source>
+        <target>Check for updates</target>
+      </trans-unit>
+      <trans-unit id="a054" resname="abrechnung.update_check_help">
+        <source>abrechnung.update_check_help</source>
+        <target>The browser of administrators asks shrippen.github.io for the newest version, at most once a day. No data from Kimai is sent.</target>
+      </trans-unit>
       <trans-unit id="a100" resname="abrechnung.all_customers">
         <source>abrechnung.all_customers</source>
         <target>All customers</target>

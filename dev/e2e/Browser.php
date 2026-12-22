@@ -54,6 +54,17 @@ final class Browser
         return array_map(fn (string $ids) => array_map('intval', explode(',', $ids)), $m[1]);
     }
 
+    /**
+     * Ticks ("1") or unticks (null) a box in the plugin's section of System > Settings.
+     */
+    public function saveSetting(string $setting, ?string $value): array
+    {
+        $form = 'system_configuration_form_abrechnung';
+        preg_match('~name="' . $form . '\[_token]" value="([^"]+)"~', $this->get('/en/admin/system-config/edit/abrechnung')['body'], $m);
+
+        return $this->send('/en/admin/system-config/update/abrechnung/1', [$form => ['configuration' => [['name' => $setting, 'value' => $value]], '_token' => $m[1] ?? '']]);
+    }
+
     /** The number at the menu item, on any page; "" without one. */
     public function menuCount(string $path = self::PAGE): string
     {

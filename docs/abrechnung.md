@@ -39,6 +39,11 @@ oder enthält er „dde“ (Kimais Schutz vor Excel-Befehlen), steht `'` davor.
 
 „Abgerechnet“ ist Kimais Kennzeichen „exportiert“. **Im Kimai-Export öffnen** öffnet Kimais Export mit derselben Auswahl.
 
+## Neue Versionen
+
+Wer das Recht `plugins` hat, sieht oben auf der Seite einen Hinweis, wenn es eine neuere Version des Plugins gibt. Was dafür
+abgerufen wird, steht in der [README](../README.md#update-hinweis); abschalten unter **System › Einstellungen › Abrechnung**.
+
 ## Berechtigungen
 
 | Aktion | Berechtigung |

@@ -63,7 +63,11 @@
         {label: 'abrechnung.kpi.customers'|trans, value: totals.customers|amount},
     ]) %}
 
-    {{ kit.kpi_bar(tiles) }}
+    {# the gap shows only when kit.js finds a newer version and reveals the hint #}
+    <div class="d-flex flex-column gap-3">
+        {{ kit.update_hint('kimai-abrechnung', plugin_version, {enabled: update_check}) }}
+        {{ kit.kpi_bar(tiles) }}
+    </div>
 
     {% if totals.no_amount > 0 %}
         <div class="kpu-hint-cards">

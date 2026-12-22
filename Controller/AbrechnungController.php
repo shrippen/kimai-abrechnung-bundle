@@ -18,6 +18,7 @@ use KimaiPlugin\AbrechnungBundle\Service\CsvExport;
 use KimaiPlugin\AbrechnungBundle\Service\OpenItems;
 use KimaiPlugin\AbrechnungBundle\Service\UndoEntry;
 use KimaiPlugin\AbrechnungBundle\Service\UndoStore;
+use KimaiPlugin\AbrechnungBundle\Service\UpdateCheck;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\Request;
@@ -39,6 +40,7 @@ class AbrechnungController extends AbstractController
         private readonly BillingService $billingService,
         private readonly UndoStore $undoStore,
         private readonly CsvExport $csvExport,
+        private readonly UpdateCheck $updateCheck,
         private readonly LocaleService $localeService,
         private readonly TranslatorInterface $translator,
         private readonly CsrfTokenManagerInterface $csrfTokenManager,
@@ -110,6 +112,8 @@ class AbrechnungController extends AbstractController
             'can_view_rate' => $this->isGranted('view_rate_own_timesheet') || $this->isGranted('view_rate_other_timesheet'),
             'can_reopen' => $this->isGranted('edit_exported_timesheet'),
             'csrf_token_id' => self::CSRF_TOKEN_ID,
+            'plugin_version' => $this->updateCheck->version(),
+            'update_check' => $this->updateCheck->isEnabled(),
         ]);
     }
 

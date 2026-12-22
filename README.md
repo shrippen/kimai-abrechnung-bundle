@@ -42,6 +42,15 @@ git clone https://github.com/shrippen/kimai-abrechnung-bundle.git AbrechnungBund
 docker restart kimai_app
 ```
 
+## Update-Hinweis
+
+Gibt es eine neuere Version, steht oben auf der Seite ein Hinweis mit Link, nur für Benutzer mit dem Recht `plugins`.
+
+- Abgerufen wird `https://shrippen.github.io/versions.json`, ohne Parameter, Cookies und Referrer.
+- Der Abruf kommt aus dem Browser dieser Benutzer, höchstens einmal am Tag, nie vom Server. GitHub Pages sieht dabei wie bei
+  jedem Abruf die IP-Adresse und die Adresse der Kimai-Instanz (`Origin`).
+- Abschalten: **System › Einstellungen › Abrechnung › Nach Updates suchen**.
+
 ## Berechtigungen
 
 Das Plugin verwendet bestehende Kimai-Berechtigungen:

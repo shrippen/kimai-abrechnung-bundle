@@ -30,8 +30,10 @@ Legende: ✅ = live reproduziert, 📖 = aus Code-Review
 Ein Hinweis für Admins, wenn es ein neueres Release gibt, weil Kimai-Plugins von Hand kopiert werden und sonst niemand davon erfährt.
 Format und Regeln: `shrippen.github.io/overview/VERSIONS.md`.
 
-- [ ] Kit auf 0.8 bringen: `../Kante/kimai/kit/bin/sync.sh .`
-- [ ] `{{ kit.update_hint('kimai-abrechnung', <version>, {enabled: …}) }}` auf der Einstellungs- oder Übersichtsseite; Version aus `composer.json` (`version`)
-- [ ] Einstellung „Nach Updates suchen“ (Standard an); im Demo-Modus immer aus
-- [ ] README: was abgerufen wird (`https://shrippen.github.io/versions.json` ohne Parameter, höchstens einmal am Tag, nur im Browser von Nutzern mit dem Recht `plugins`)
+- [x] Kit auf 0.8 bringen: `../Kante/kimai/kit/bin/sync.sh .` (0.9.1 liegt im Repo)
+- [x] `{{ kit.update_hint('kimai-abrechnung', <version>, {enabled: …}) }}` auf der Einstellungs- oder Übersichtsseite; Version aus `composer.json` (`version`)
+- [x] Einstellung „Nach Updates suchen“ (Standard an)
+- [ ] Im Demo-Modus aus: `abrechnung.update_check` in der gemeinsamen Demowelt (`shrippen.github.io/demo/kimai/`) ausschalten
+- [x] README: was abgerufen wird (`https://shrippen.github.io/versions.json` ohne Parameter, höchstens einmal am Tag, nur im Browser von Nutzern mit dem Recht `plugins`)
+- [ ] Kit nachziehen, sobald Kante #276 gemergt ist (fragt auch nach einem Fehler nur einmal am Tag)
 - [ ] Nach jedem Release `python3 ../shrippen.github.io/overview/tools/build-versions.py` und `docs/versions.json` dort committen
