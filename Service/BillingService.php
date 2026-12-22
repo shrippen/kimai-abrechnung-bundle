@@ -123,7 +123,13 @@ final class BillingService
         } catch (\Exception $ex) {
             $this->logger->critical($ex->getMessage());
 
-            return $this->repository->isExported((int) $timesheet->getId()) === $action->isExported();
+            if ($this->repository->isExported((int) $timesheet->getId()) === $action->isExported()) {
+                return true;
+            }
+
+            $this->repository->discard($timesheet);
+
+            return false;
         }
     }
 

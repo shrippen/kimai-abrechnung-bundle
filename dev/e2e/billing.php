@@ -341,6 +341,19 @@ function testBillReportsWhatIsSaved(World $world, Closure $as): void
     same([], $undone['json']['failed'], 'failed undo');
 }
 
+function testBillLeavesAFailedEntryAlone(World $world, Closure $as): void
+{
+    // the save of mia_may fails halfway; the save of ben_may must not write it along
+    $world->forgetHourlyRate('mia_may');
+    $world->failOnSave('mia_may', 'during');
+    $before = $world->amounts();
+    $answer = $as('admin')->set('mark', $world->ids('mia_may', 'ben_may'));
+
+    same($world->ids('mia_may'), $answer['json']['failed'], 'failed');
+    same(['mia_billed', 'ben_may'], $world->exported(), 'exported entries');
+    same($before, $world->amounts(), 'amounts');
+}
+
 // ── Undo ──
 
 function testUndoRestoresTheEntries(World $world, Closure $as): void
