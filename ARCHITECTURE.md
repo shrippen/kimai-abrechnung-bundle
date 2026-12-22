@@ -15,7 +15,7 @@ plugin has no tables of its own; it reads and changes Kimai's entries.
 | Path | Its one task |
 |---|---|
 | `Controller/AbrechnungController.php` | The page and its actions (bill, undo, reopen): reads the request, asks for the work, builds the answer as page or JSON. |
-| `Service/` | The work, one class per task: `BillingService` sets the export state of entries with its permission check and result message; `ItemGrouper` groups entries by customer and project with sums; `UndoStore` keeps the undo entries in the session. |
+| `Service/` | The work, one class per task: `BillingService` sets the export state of entries with its permission check and result message; `ItemGrouper` groups entries by customer and project with sums; `CsvExport` writes these sums as CSV; `UndoStore` keeps the undo entries in the session. |
 | `Repository/Query/AbrechnungQuery.php` | The filter of the page: customers, users, search term, state, period, sorting. The one place that knows which fields a filter has, their limits and defaults. |
 | `Repository/OpenItemsRepository.php` | Every query for Kimai's entries: the list for a filter, entries by id. |
 | `Form/AbrechnungToolbarForm.php` | The filter as the toolbar form of the page. |

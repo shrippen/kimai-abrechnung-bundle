@@ -9,6 +9,8 @@ Ein Kimai Plugin für die Abrechnungsübersicht. Zeigt alle abrechenbaren, noch 
 - Zeitraum **Monat | Jahr** (oder alle Zeiträume), Kimai-Filter für Kunden, Benutzer, Status (Offen/Abgerechnet/Alle) und Suche
 - **Abrechnen** per Checkbox-Auswahl und Sammelleiste, pro Zeile/Projekt/Kunde über das „…“-Menü oder „Alle sichtbaren abrechnen“
 - Abgerechnete Einträge verlassen die Liste, der Hinweis bietet **Rückgängig**
+- Einträge ohne Betrag sind markiert, je Kunde steht das Datum des ältesten offenen Eintrags
+- **CSV-Download** der Summen je Projekt mit derselben Auswahl
 - Link in Kimais Export mit derselben Auswahl
 - Menüpunkt unter „Rechnungen“, Hilfe: [docs/abrechnung.md](docs/abrechnung.md)
 

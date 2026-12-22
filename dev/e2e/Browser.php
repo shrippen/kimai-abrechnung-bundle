@@ -54,6 +54,18 @@ final class Browser
         return array_map(fn (string $ids) => array_map('intval', explode(',', $ids)), $m[1]);
     }
 
+    /**
+     * The download of the page.
+     *
+     * @return string[] its lines
+     */
+    public function csv(string $filter = 'performSearch=1'): array
+    {
+        preg_match('~href="([^"]+/abrechnung/csv\?[^"]*)"~', $this->page($filter)['body'], $m);
+
+        return explode("\n", rtrim($this->get(html_entity_decode($m[1] ?? 'no link'))['body']));
+    }
+
     /** The token kit.js would send, from any page with an entry the user may change. */
     public function token(): string
     {

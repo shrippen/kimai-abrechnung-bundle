@@ -28,6 +28,14 @@ Die Seite **Rechnungen › Abrechnung** zeigt alle abrechenbaren, beendeten Zeit
 - Unter Status **Abgerechnet** lassen sich Einträge mit **Zurücknehmen** wieder öffnen
   (Berechtigung „Exportierte Einträge bearbeiten“; „Rückgängig“ im Hinweis geht auch ohne).
 
+## Als CSV herunterladen
+
+**Als CSV herunterladen** oben rechts speichert die Summen der aktuellen Auswahl, eine Zeile je Projekt: Kunde, Projekt,
+Stunden, Betrag, Währung. Es gelten Filter und Rechte der Liste; wer Beträge nicht sehen darf, bekommt die Spalte leer.
+Mit deutschem Zahlenformat trennt `;` die Spalten, sonst `,`. Beginnt ein Name wie eine Formel (z. B. mit `=`), steht `'` davor.
+
+## Kimais Export
+
 „Abgerechnet“ ist Kimais Kennzeichen „exportiert“. **Im Kimai-Export öffnen** öffnet Kimais Export mit derselben Auswahl.
 
 ## Berechtigungen

@@ -131,6 +131,17 @@ final class World
         }
     }
 
+    public function renameProject(string $entry, string $name): void
+    {
+        $this->run('UPDATE kimai2_projects SET name = ? WHERE id = ?', [$name, self::ENTRIES[$entry][1]]);
+    }
+
+    /** Language and formats of the user's pages. */
+    public function setLocale(string $user, string $locale): void
+    {
+        $this->run('REPLACE INTO kimai2_user_preferences (user_id, name, value) VALUES (?, "locale", ?)', [$this->userId($user), $locale]);
+    }
+
     public function userId(string $user): int
     {
         return (int) $this->run('SELECT id FROM kimai2_users WHERE username = ?', [$user])->fetchColumn();

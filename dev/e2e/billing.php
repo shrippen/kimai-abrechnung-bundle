@@ -109,6 +109,44 @@ function testExportLinkShowsTheSameEntries(World $world, Closure $as): void
     }
 }
 
+function testCsvHoldsTheSumsOfTheList(World $world, Closure $as): void
+{
+    $head = "\u{FEFF}Customer,Project,Hours,Amount,Currency";
+    $stand = '"Alpenblick Test AG",Messestand,5.00,499.00,CHF';
+    $print = '"Nordlicht Test GmbH",Broschüre,3.00,240.50,EUR';
+
+    same([$head, $stand, $print, '"Nordlicht Test GmbH",Webseite,3.00,240.00,EUR'], $as('admin')->csv(), 'all open');
+    same([$head, $stand, $print, '"Nordlicht Test GmbH",Webseite,2.00,160.00,EUR'], $as('admin')->csv('period=2025-05&performSearch=1'), 'May');
+    same([$head, $stand], $as('admin')->csv('customers[]=2&order=DESC&performSearch=1'), 'one customer');
+    same([$head, '"Nordlicht Test GmbH",Webseite,1.00,80.00,EUR'], $as('admin')->csv('state=billed&performSearch=1'), 'billed');
+}
+
+function testCsvShowsNoMoreThanTheList(World $world, Closure $as): void
+{
+    same(3, count($as('lead')->csv()), 'lines of the team');
+    same('"Alpenblick Test AG",Messestand,1.00,,CHF', $as('kim')->csv()[1], 'without view_rate');
+    same(403, $as('mia')->get('/en/abrechnung/csv?performSearch=1')['status'], 'without view_invoice');
+}
+
+function testCsvInGermanFormat(World $world, Closure $as): void
+{
+    // Excel splits columns by ";" where the comma is the decimal separator
+    $world->setLocale('admin', 'de');
+    $line = $as('admin')->csv('customers[]=2&performSearch=1')[1];
+    $world->setLocale('admin', 'en');
+
+    same('"Alpenblick Test AG";Messestand;5,00;499,00;CHF', $line, 'line');
+}
+
+function testCsvDefusesFormulas(World $world, Closure $as): void
+{
+    $world->renameProject('ben_may', '=HYPERLINK("http://example.test")');
+    $line = $as('admin')->csv('customers[]=2&performSearch=1')[1];
+    $world->renameProject('ben_may', 'Messestand');
+
+    same('"Alpenblick Test AG","\' =HYPERLINK(""http://example.test"")",5.00,499.00,CHF', $line, 'line');
+}
+
 function testOldLinksStillWork(World $world, Closure $as): void
 {
     $links = [

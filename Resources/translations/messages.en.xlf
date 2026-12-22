@@ -190,6 +190,26 @@
         <source>abrechnung.oldest</source>
         <target>Oldest: %date%</target>
       </trans-unit>
+      <trans-unit id="a048" resname="abrechnung.csv">
+        <source>abrechnung.csv</source>
+        <target>Download as CSV</target>
+      </trans-unit>
+      <trans-unit id="a049" resname="abrechnung.csv.customer">
+        <source>abrechnung.csv.customer</source>
+        <target>Customer</target>
+      </trans-unit>
+      <trans-unit id="a050" resname="abrechnung.csv.project">
+        <source>abrechnung.csv.project</source>
+        <target>Project</target>
+      </trans-unit>
+      <trans-unit id="a051" resname="abrechnung.csv.hours">
+        <source>abrechnung.csv.hours</source>
+        <target>Hours</target>
+      </trans-unit>
+      <trans-unit id="a052" resname="abrechnung.csv.currency">
+        <source>abrechnung.csv.currency</source>
+        <target>Currency</target>
+      </trans-unit>
       <trans-unit id="a100" resname="abrechnung.all_customers">
         <source>abrechnung.all_customers</source>
         <target>All customers</target>

@@ -15,9 +15,12 @@ use KimaiPlugin\AbrechnungBundle\Repository\Query\AbrechnungQuery;
 use KimaiPlugin\AbrechnungBundle\Service\BillingAction;
 use KimaiPlugin\AbrechnungBundle\Service\BillingResult;
 use KimaiPlugin\AbrechnungBundle\Service\BillingService;
+use KimaiPlugin\AbrechnungBundle\Service\CsvExport;
 use KimaiPlugin\AbrechnungBundle\Service\ItemGrouper;
 use KimaiPlugin\AbrechnungBundle\Service\UndoEntry;
 use KimaiPlugin\AbrechnungBundle\Service\UndoStore;
+use Symfony\Component\Form\FormInterface;
+use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -37,6 +40,7 @@ class AbrechnungController extends AbstractController
         private readonly ItemGrouper $itemGrouper,
         private readonly BillingService $billingService,
         private readonly UndoStore $undoStore,
+        private readonly CsvExport $csvExport,
         private readonly LocaleService $localeService,
         private readonly TranslatorInterface $translator,
         private readonly CsrfTokenManagerInterface $csrfTokenManager,
@@ -52,16 +56,11 @@ class AbrechnungController extends AbstractController
             return $this->redirectToRoute('abrechnung_index', $legacy);
         }
 
-        $currentUser = $this->getUser();
         // same format locale as Kimai's Twig filters (user preference, set per request by Kimai)
         $formatter = new LocaleFormatter($this->localeService, \Locale::getDefault());
 
         $query = new AbrechnungQuery();
-        $query->setCurrentUser($currentUser);
-
-        $form = $this->createSearchForm(AbrechnungToolbarForm::class, $query, [
-            'action' => $this->generateUrl('abrechnung_index'),
-        ]);
+        $form = $this->searchForm($query);
 
         // the period is navigation, not part of a saved default filter (bookmark)
         if ($this->handleSearch($form, $request, ['period'])) {
@@ -69,8 +68,7 @@ class AbrechnungController extends AbstractController
         }
 
         [$dateFrom, $dateTo] = $this->periodRange($query);
-        $items = $this->openItemsRepository->findItems($currentUser, $query, $dateFrom, $dateTo);
-        $data = $this->itemGrouper->group($items);
+        $data = $this->loadGroups($query, $dateFrom, $dateTo);
 
         $periodLabel = match ($query->getPeriodUnit()) {
             'month' => $formatter->monthName($dateFrom, true),
@@ -94,6 +92,7 @@ class AbrechnungController extends AbstractController
                 'token' => $this->csrfTokenManager->getToken(self::CSRF_TOKEN_ID)->getValue(),
                 'ids' => $data['markable_ids'],
             ],
+            'csv_url' => $data['groups'] === [] ? null : $this->generateUrl('abrechnung_csv', $baseParams + ['performSearch' => 1]),
             'export_params' => $this->exportParams($query, $daterange),
         ]);
 
@@ -113,6 +112,28 @@ class AbrechnungController extends AbstractController
             'can_view_rate' => $this->isGranted('view_rate_own_timesheet') || $this->isGranted('view_rate_other_timesheet'),
             'can_reopen' => $this->isGranted('edit_exported_timesheet'),
             'csrf_token_id' => self::CSRF_TOKEN_ID,
+        ]);
+    }
+
+    /**
+     * The sums of the list, with the same filter and the same rights.
+     */
+    #[Route(path: '/csv', name: 'abrechnung_csv', methods: ['GET'])]
+    #[IsGranted('view_invoice')]
+    public function csv(Request $request): Response
+    {
+        $query = new AbrechnungQuery();
+        if ($this->handleSearch($this->searchForm($query), $request, ['period'])) {
+            return $this->redirectToRoute('abrechnung_index');
+        }
+
+        $data = $this->loadGroups($query, ...$this->periodRange($query));
+        // abrechnung.csv, abrechnung-2025-05.csv
+        $filename = implode('-', array_filter(['abrechnung', $query->getPeriod()])) . '.csv';
+
+        return new Response($this->csvExport->build($data['groups'], \Locale::getDefault()), Response::HTTP_OK, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => HeaderUtils::makeDisposition(HeaderUtils::DISPOSITION_ATTACHMENT, $filename),
         ]);
     }
 
@@ -200,6 +221,26 @@ class AbrechnungController extends AbstractController
         $this->undoStore->forget($undo);
 
         return $this->answer($request, $result, Response::HTTP_CONFLICT);
+    }
+
+    /**
+     * The filter of the toolbar, bound to $query.
+     */
+    private function searchForm(AbrechnungQuery $query): FormInterface
+    {
+        $query->setCurrentUser($this->getUser());
+
+        return $this->createSearchForm(AbrechnungToolbarForm::class, $query, [
+            'action' => $this->generateUrl('abrechnung_index'),
+        ]);
+    }
+
+    /**
+     * @return array<string, mixed> see ItemGrouper::group()
+     */
+    private function loadGroups(AbrechnungQuery $query, ?\DateTime $dateFrom, ?\DateTime $dateTo): array
+    {
+        return $this->itemGrouper->group($this->openItemsRepository->findItems($this->getUser(), $query, $dateFrom, $dateTo));
     }
 
     private function wantsJson(Request $request): bool

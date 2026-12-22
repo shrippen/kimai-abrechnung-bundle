@@ -33,6 +33,10 @@ final class AbrechnungActionsSubscriber extends AbstractActionsSubscriber
             ]);
         }
 
+        if (($payload['csv_url'] ?? null) !== null) {
+            $event->addAction('download', ['url' => $payload['csv_url'], 'title' => 'abrechnung.csv']);
+        }
+
         if ($this->isGranted('create_export')) {
             $event->addAction('export', [
                 'url' => $this->path('export', $payload['export_params'] ?? []),
