@@ -54,6 +54,14 @@ final class Browser
         return array_map(fn (string $ids) => array_map('intval', explode(',', $ids)), $m[1]);
     }
 
+    /** The number at the menu item, on any page; "" without one. */
+    public function menuCount(string $path = self::PAGE): string
+    {
+        $menu = preg_match('~href="/en/abrechnung"[^>]*>(.*?)</a>~s', $this->get($path)['body'], $m) === 1 ? $m[1] : 'no menu item';
+
+        return preg_match('~class="badge[^>]*>([^<]*)<~', $menu, $m) === 1 ? $m[1] : (str_contains($menu, 'no menu') ? $menu : '');
+    }
+
     /**
      * The download of the page.
      *

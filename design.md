@@ -91,5 +91,4 @@ Stand des Codes. Der Aufbau steht in `ARCHITECTURE.md`.
 
 ## Offene Punkte / Zukunft
 
-- Badge-Anzahl im Sidebar-Menü (optional, Tabler-kompatibel prüfen)
 - Abrechnungsübersicht als PDF (CSV gibt es)

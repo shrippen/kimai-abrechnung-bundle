@@ -109,6 +109,16 @@ function testExportLinkShowsTheSameEntries(World $world, Closure $as): void
     }
 }
 
+function testMenuCountsOpenEntries(World $world, Closure $as): void
+{
+    // the entries of the unfiltered list, on every page
+    same(['5', '5', '3', '1'], [$as('admin')->menuCount(), $as('admin')->menuCount('/en/timesheet/'), $as('lead')->menuCount(), $as('kim')->menuCount()], 'count');
+    same('no menu item', $as('mia')->menuCount('/en/timesheet/'), 'without view_invoice');
+
+    $as('kim')->set('mark', $world->ids('kim_may'));
+    same('', $as('kim')->menuCount(), 'nothing open');
+}
+
 function testCsvHoldsTheSumsOfTheList(World $world, Closure $as): void
 {
     $head = "\u{FEFF}Customer,Project,Hours,Amount,Currency";

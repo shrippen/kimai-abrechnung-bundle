@@ -1,7 +1,7 @@
 # Abrechnung – Hilfe
 
 Die Seite **Rechnungen › Abrechnung** zeigt alle abrechenbaren, beendeten Zeiteinträge, die noch nicht abgerechnet
-(in Kimai: „exportiert“) sind – gruppiert nach Kunde und Projekt.
+(in Kimai: „exportiert“) sind – gruppiert nach Kunde und Projekt. Die Zahl am Menüpunkt nennt, wie viele das ohne Filter sind.
 
 ## Zeitraum und Filter
 
