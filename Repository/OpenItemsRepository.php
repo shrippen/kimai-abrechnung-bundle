@@ -28,7 +28,7 @@ class OpenItemsRepository
         ?\DateTimeInterface $dateFrom = null,
         ?\DateTimeInterface $dateTo = null,
     ): array {
-        $query = $this->billableQuery($currentUser, $filter->getExportedFilter());
+        $query = $this->billableQuery($currentUser, $filter);
 
         $orderBy = $filter->getOrderBy();
         if ($orderBy === 'user') {
@@ -70,23 +70,20 @@ class OpenItemsRepository
     }
 
     /**
-     * How many entries the page lists without a filter; one COUNT, no entry is loaded.
+     * Counts by the state of the filter only; one COUNT, no entry is loaded.
      */
-    public function countOpen(User $currentUser): int
+    public function countItems(User $currentUser, AbrechnungQuery $filter): int
     {
-        return $this->timesheetRepository->getPagerfantaForQuery($this->billableQuery($currentUser, TimesheetQuery::STATE_NOT_EXPORTED))->getNbResults();
+        return $this->timesheetRepository->getPagerfantaForQuery($this->billableQuery($currentUser, $filter))->getNbResults();
     }
 
-    /**
-     * @param int $exported one of Kimai's export states, see AbrechnungQuery::getExportedFilter()
-     */
-    private function billableQuery(User $currentUser, int $exported): TimesheetQuery
+    private function billableQuery(User $currentUser, AbrechnungQuery $filter): TimesheetQuery
     {
         $query = new TimesheetQuery(false);
         $query->setCurrentUser($currentUser);
         $query->setBillable(true);
         $query->setState(TimesheetQuery::STATE_STOPPED);
-        $query->setExported($exported);
+        $query->setExported($filter->getExportedFilter());
 
         return $query;
     }

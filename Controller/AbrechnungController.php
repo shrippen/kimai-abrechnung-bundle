@@ -10,13 +10,12 @@ use App\Utils\DataTable;
 use App\Utils\LocaleFormatter;
 use App\Utils\PageSetup;
 use KimaiPlugin\AbrechnungBundle\Form\AbrechnungToolbarForm;
-use KimaiPlugin\AbrechnungBundle\Repository\OpenItemsRepository;
 use KimaiPlugin\AbrechnungBundle\Repository\Query\AbrechnungQuery;
 use KimaiPlugin\AbrechnungBundle\Service\BillingAction;
 use KimaiPlugin\AbrechnungBundle\Service\BillingResult;
 use KimaiPlugin\AbrechnungBundle\Service\BillingService;
 use KimaiPlugin\AbrechnungBundle\Service\CsvExport;
-use KimaiPlugin\AbrechnungBundle\Service\ItemGrouper;
+use KimaiPlugin\AbrechnungBundle\Service\OpenItems;
 use KimaiPlugin\AbrechnungBundle\Service\UndoEntry;
 use KimaiPlugin\AbrechnungBundle\Service\UndoStore;
 use Symfony\Component\Form\FormInterface;
@@ -36,8 +35,7 @@ class AbrechnungController extends AbstractController
     private const NO_SELECTION = 'abrechnung.no_selection';
 
     public function __construct(
-        private readonly OpenItemsRepository $openItemsRepository,
-        private readonly ItemGrouper $itemGrouper,
+        private readonly OpenItems $openItems,
         private readonly BillingService $billingService,
         private readonly UndoStore $undoStore,
         private readonly CsvExport $csvExport,
@@ -68,7 +66,7 @@ class AbrechnungController extends AbstractController
         }
 
         [$dateFrom, $dateTo] = $this->periodRange($query);
-        $data = $this->loadGroups($query, $dateFrom, $dateTo);
+        $data = $this->openItems->grouped($this->getUser(), $query, $dateFrom, $dateTo);
 
         $periodLabel = match ($query->getPeriodUnit()) {
             'month' => $formatter->monthName($dateFrom, true),
@@ -127,7 +125,7 @@ class AbrechnungController extends AbstractController
             return $this->redirectToRoute('abrechnung_index');
         }
 
-        $data = $this->loadGroups($query, ...$this->periodRange($query));
+        $data = $this->openItems->grouped($this->getUser(), $query, ...$this->periodRange($query));
         // abrechnung.csv, abrechnung-2025-05.csv
         $filename = implode('-', array_filter(['abrechnung', $query->getPeriod()])) . '.csv';
 
@@ -233,14 +231,6 @@ class AbrechnungController extends AbstractController
         return $this->createSearchForm(AbrechnungToolbarForm::class, $query, [
             'action' => $this->generateUrl('abrechnung_index'),
         ]);
-    }
-
-    /**
-     * @return array<string, mixed> see ItemGrouper::group()
-     */
-    private function loadGroups(AbrechnungQuery $query, ?\DateTime $dateFrom, ?\DateTime $dateTo): array
-    {
-        return $this->itemGrouper->group($this->openItemsRepository->findItems($this->getUser(), $query, $dateFrom, $dateTo));
     }
 
     private function wantsJson(Request $request): bool

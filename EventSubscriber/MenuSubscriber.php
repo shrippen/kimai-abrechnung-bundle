@@ -5,7 +5,7 @@ namespace KimaiPlugin\AbrechnungBundle\EventSubscriber;
 use App\Entity\User;
 use App\Event\ConfigureMainMenuEvent;
 use App\Utils\MenuItemModel;
-use KimaiPlugin\AbrechnungBundle\Repository\OpenItemsRepository;
+use KimaiPlugin\AbrechnungBundle\Service\OpenItems;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
@@ -16,7 +16,7 @@ class MenuSubscriber implements EventSubscriberInterface
 
     public function __construct(
         private readonly Security $security,
-        private readonly OpenItemsRepository $openItemsRepository,
+        private readonly OpenItems $openItems,
     ) {
     }
 
@@ -57,7 +57,7 @@ class MenuSubscriber implements EventSubscriberInterface
     private function addCount(MenuItemModel $item): void
     {
         $user = $this->security->getUser();
-        $count = $user instanceof User ? $this->openItemsRepository->countOpen($user) : 0;
+        $count = $user instanceof User ? $this->openItems->count($user) : 0;
         if ($count === 0) {
             return;
         }
