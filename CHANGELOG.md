@@ -11,7 +11,8 @@ Entries without an amount stand out, the sums can be downloaded, and the menu sh
 
 #### New
 - Open entries with an amount of 0 carry a warning, and the message after billing names them:
-  usually a rate is missing. They can be billed all the same.
+  usually a rate is missing. They can be billed all the same. Only users who may see amounts get the
+  warning.
 - Each customer shows the date of the oldest open entry.
 - "Download as CSV" saves the sums per project (customer, project, hours, amount, currency) with the
   filter and the rights of the page.
@@ -24,10 +25,11 @@ Entries without an amount stand out, the sums can be downloaded, and the menu sh
 
 #### Note
 - For the notice, the browser of users with the right `plugins` asks
-  `https://shrippen.github.io/versions.json`. GitHub sees the address of your Kimai, nothing else from
-  it. Turn it off under "System › Settings › Billing".
-- An "Undo" that is still open during the update can no longer be used; reopen the entries under
-  status "Billed".
+  `https://shrippen.github.io/versions.json`. GitHub sees the IP address of the user and the address
+  of this Kimai. Turn it off under "System › Settings › Billing".
+- An "Undo" that is still open during the update can no longer be used. Reopening the entries under
+  status "Billed" needs the right `edit_exported_timesheet`, which only admins have by default; so
+  finish open ones before the update.
 
 All changes: https://github.com/shrippen/kimai-abrechnung-bundle/compare/v1.1.1...v1.2.0
 
@@ -37,7 +39,8 @@ Einträge ohne Betrag fallen auf, die Summen lassen sich herunterladen, und das 
 
 #### Neu
 - Offene Einträge mit Betrag 0 tragen eine Warnung, und die Meldung nach dem Abrechnen nennt sie:
-  Meist fehlt ein Stundensatz. Abrechnen lassen sie sich trotzdem.
+  Meist fehlt ein Stundensatz. Abrechnen lassen sie sich trotzdem. Die Warnung sieht nur, wer
+  Beträge sehen darf.
 - Jeder Kunde zeigt das Datum des ältesten offenen Eintrags.
 - „Als CSV herunterladen“ speichert die Summen je Projekt (Kunde, Projekt, Stunden, Betrag, Währung)
   mit Filter und Rechten der Seite.
@@ -50,10 +53,11 @@ Einträge ohne Betrag fallen auf, die Summen lassen sich herunterladen, und das 
 
 #### Hinweis
 - Für den Hinweis fragt der Browser von Benutzern mit dem Recht `plugins`
-  `https://shrippen.github.io/versions.json` ab. GitHub sieht dabei die Adresse dieses Kimai, sonst
-  nichts daraus. Abschalten unter „System › Einstellungen › Abrechnung“.
-- Ein beim Update noch offenes „Rückgängig“ geht danach nicht mehr; die Einträge lassen sich unter
-  Status „Abgerechnet“ zurücknehmen.
+  `https://shrippen.github.io/versions.json` ab. GitHub sieht dabei die IP-Adresse des Benutzers und
+  die Adresse dieses Kimai. Abschalten unter „System › Einstellungen › Abrechnung“.
+- Ein beim Update noch offenes „Rückgängig“ geht danach nicht mehr. Zurücknehmen unter Status
+  „Abgerechnet“ braucht das Recht `edit_exported_timesheet`, das im Standard nur Admins haben;
+  offene also vor dem Update erledigen.
 
 Alle Änderungen: https://github.com/shrippen/kimai-abrechnung-bundle/compare/v1.1.1...v1.2.0
 
