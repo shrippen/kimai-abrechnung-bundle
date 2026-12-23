@@ -324,6 +324,36 @@ function testResultWithoutJavaScript(World $world, Closure $as): void
     same(true, str_contains($as('admin')->page()['body'], '2 entries marked as billed'), 'result on the page');
 }
 
+function testBillReportsWhatIsSaved(World $world, Closure $as): void
+{
+    // another plugin throws: for mia_april before Kimai saves the entry, for mia_may after it
+    $world->failOnSave('mia_april', 'before');
+    $world->failOnSave('mia_may', 'after');
+    $answer = $as('admin')->set('mark', $world->ids('mia_april', 'mia_may', 'ben_may'));
+
+    same(['mia_may', 'mia_billed', 'ben_may'], $world->exported(), 'exported entries');
+    same($world->ids('mia_may', 'ben_may'), $answer['json']['changed'], 'changed');
+    same($world->ids('mia_april'), $answer['json']['failed'], 'failed');
+
+    // undo covers mia_may too, although the other plugin throws again
+    $undone = $as('admin')->undo($answer['json']['undo']);
+    same(BEFORE, $world->exported(), 'exported entries after undo');
+    same([], $undone['json']['failed'], 'failed undo');
+}
+
+function testBillLeavesAFailedEntryAlone(World $world, Closure $as): void
+{
+    // the save of mia_may fails halfway; the save of ben_may must not write it along
+    $world->forgetHourlyRate('mia_may');
+    $world->failOnSave('mia_may', 'during');
+    $before = $world->amounts();
+    $answer = $as('admin')->set('mark', $world->ids('mia_may', 'ben_may'));
+
+    same($world->ids('mia_may'), $answer['json']['failed'], 'failed');
+    same(['mia_billed', 'ben_may'], $world->exported(), 'exported entries');
+    same($before, $world->amounts(), 'amounts');
+}
+
 // ── Undo ──
 
 function testUndoRestoresTheEntries(World $world, Closure $as): void

@@ -1,0 +1,7 @@
+{
+    "name": "arianw/kimai-failing-bundle",
+    "description": "Test only: another plugin that fails while an entry is saved",
+    "type": "kimai-plugin",
+    "version": "1.0.0",
+    "extra": {"kimai": {"require": 26500, "name": "Failing"}}
+}

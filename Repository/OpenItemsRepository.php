@@ -6,6 +6,7 @@ use App\Entity\Timesheet;
 use App\Entity\User;
 use App\Repository\Query\TimesheetQuery;
 use App\Repository\TimesheetRepository;
+use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
 use KimaiPlugin\AbrechnungBundle\Repository\Query\AbrechnungQuery;
 
@@ -17,6 +18,7 @@ class OpenItemsRepository
 {
     public function __construct(
         private readonly TimesheetRepository $timesheetRepository,
+        private readonly EntityManagerInterface $entityManager,
     ) {
     }
 
@@ -76,6 +78,25 @@ class OpenItemsRepository
     public function countItems(User $currentUser, AbrechnungQuery $filter): int
     {
         return $this->timesheetRepository->getPagerfantaForQuery($this->billableQuery($currentUser, $filter))->getNbResults();
+    }
+
+    /** Forgets unsaved changes of the entry: otherwise the next save of another entry may write them along. */
+    public function discard(Timesheet $timesheet): void
+    {
+        $this->entityManager->detach($timesheet);
+    }
+
+    /** The stored state, whatever a loaded entry says; null for an entry that is gone. */
+    public function isExported(int $id): ?bool
+    {
+        $rows = $this->timesheetRepository->createQueryBuilder('t')
+            ->select('t.exported')
+            ->where('t.id = :id')
+            ->setParameter('id', $id)
+            ->getQuery()
+            ->getArrayResult();
+
+        return $rows[0]['exported'] ?? null;
     }
 
     /**
