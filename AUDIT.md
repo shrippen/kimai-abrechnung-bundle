@@ -33,14 +33,13 @@ Der Zeitraum ist ein Text wie „2025-05“ oder „2025“. Der Filter prüft i
 Vorschlag: Ein eigener Baustein „Zeitraum“ kennt Einheit, Grenzen, Vorgänger und Nachfolger und bekommt schnelle Tests ohne Kimai; Seite und CSV holen ihre Daten über einen gemeinsamen Schritt. Aufwand mittel. Risiko mittel: Monatsgrenzen und alte Links sind im großen Test abgedeckt, die Links für Vor, Zurück und „Heute“ nicht. Diese Tests kommen zuerst. Beleg: `Controller/AbrechnungController.php:62`, `Controller/AbrechnungController.php:73`, `Controller/AbrechnungController.php:127`, `Controller/AbrechnungController.php:294`, `Controller/AbrechnungController.php:318`, `Controller/AbrechnungController.php:404`, `Repository/Query/AbrechnungQuery.php:110`, `Repository/Query/AbrechnungQuery.php:143`.
 
 ### 4. Dieselben Regeln sind in mehreren Textdateien beschrieben, und einige Angaben stimmen nicht mehr
-Rechte, Rückgängig-Fenster und technische Antwort des Servers stehen ausführlich in `README.md` und `design.md`, die Rechte zusätzlich in der Hilfe. Jede Änderung am Verhalten braucht deshalb mehrere Textänderungen, und das gelingt schon jetzt nicht:
+Rechte, Rückgängig-Fenster und technische Antwort des Servers stehen ausführlich in `README.md` und `design.md`, Rechte und Rückgängig-Fenster zusätzlich in der Hilfe. Jede Änderung am Verhalten braucht deshalb mehrere Textänderungen, und das gelingt schon jetzt nicht:
 - `design.md` nennt ein eigenes Skript in der Seite, das es nicht mehr gibt, und kennt bei den Seitenaktionen den CSV-Download nicht.
 - Dort heißt es auch, die Liste zeige nur nicht exportierte Einträge, obwohl es den Filter „Abgerechnet“ gibt.
 - Die Demo-Anleitung verweist auf eine Datei `demo/seed.php`, die fehlt.
 - `UI-TODO.md` ist vollständig abgehakt, wird aber in der README noch als „Stand der Umstellung“ verlinkt.
-- `ARCHITECTURE.md` verweist auf Fundnummern des alten Audits. Mit diesem Bericht zeigen sie auf andere Funde.
 
-Vorschlag: `design.md` behält nur Entscheidungen mit ihrem Grund, die technischen Abschnitte entfallen, `UI-TODO.md` wird gelöscht, und die Verweise werden berichtigt. Aufwand klein. Risiko keines, weil sich nur Texte ändern. Beleg: `design.md:32`, `design.md:77`, `design.md:85`, `design.md:97`, `README.md:23`, `README.md:55`, `README.md:73`, `docs/abrechnung.md:88`, `demo/README.md:7`, `ARCHITECTURE.md:78`.
+Vorschlag: `design.md` behält nur Entscheidungen mit ihrem Grund, die technischen Abschnitte entfallen, `UI-TODO.md` wird gelöscht, und die Verweise werden berichtigt. Aufwand klein. Risiko keines, weil sich nur Texte ändern. Beleg: `design.md:30`, `design.md:73`, `design.md:85`, `design.md:90`, `README.md:23`, `README.md:55`, `README.md:73`, `docs/abrechnung.md:27`, `docs/abrechnung.md:79`, `demo/README.md:7`.
 
 ### 5. Die gruppierte Liste wandert als loser Datensatz ohne feste Beschreibung durch vier Bausteine
 Die Gruppierung liefert Kunden, Projekte und Summen als verschachtelte Sammlung mit Feldnamen als Text, zum Beispiel „rate_hidden“ (Betrag verborgen). Steuerdatei, CSV-Download und Seitenvorlage müssen diese Namen genau kennen. Wer ein Feld umbenennt oder ergänzt, muss alle Leser selbst suchen; ein Tippfehler fällt erst beim Aufruf auf. Für das Ergebnis des Abrechnens und für Rückgängig hat das Repo es besser gelöst: Dort gibt es eigene, fest beschriebene Typen.
