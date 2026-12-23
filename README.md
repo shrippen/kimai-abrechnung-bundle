@@ -12,6 +12,7 @@ Ein Kimai Plugin für die Abrechnungsübersicht. Zeigt alle abrechenbaren, noch 
 - Einträge ohne Betrag sind markiert, je Kunde steht das Datum des ältesten offenen Eintrags
 - **CSV-Download** der Summen je Projekt mit derselben Auswahl
 - Link in Kimais Export mit derselben Auswahl
+- Konsolenbefehl, der alte Abrechnungen auf verlorene Beträge prüft: [docs/abrechnung.md](docs/abrechnung.md#alte-beträge-prüfen)
 - Menüpunkt unter „Rechnungen“ mit der Anzahl offener Einträge, Hilfe: [docs/abrechnung.md](docs/abrechnung.md)
 
 ## Oberfläche

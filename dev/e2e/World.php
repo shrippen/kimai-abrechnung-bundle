@@ -98,11 +98,33 @@ final class World
     }
 
     /**
-     * @return array<int, array<string, mixed>> duration and amount of every entry
+     * @return array<int, array<string, mixed>> times and amounts of every entry
      */
     public function amounts(): array
     {
-        return $this->run('SELECT id, duration, rate, billable FROM kimai2_timesheet ORDER BY id')->fetchAll(PDO::FETCH_ASSOC);
+        return $this->run('SELECT id, start_time, end_time, duration, rate, internal_rate, hourly_rate, fixed_rate, billable FROM kimai2_timesheet ORDER BY id')->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * What billing with version 1.1.1 left of entries that had an amount.
+     *
+     * @param array<string, int|null> $values column => value
+     */
+    public function loseAmount(string $name, array $values): void
+    {
+        foreach ($values + ['rate' => 0, 'exported' => 1] as $column => $value) {
+            $this->run('UPDATE kimai2_timesheet SET ' . $column . ' = ? WHERE id = ?', [$value, $this->id($name)]);
+        }
+    }
+
+    /**
+     * @return array<string, string|null> table => checksum of its content, for every table
+     */
+    public function checksums(): array
+    {
+        $tables = $this->run('SHOW TABLES')->fetchAll(PDO::FETCH_COLUMN);
+
+        return $this->run('CHECKSUM TABLE ' . implode(', ', $tables))->fetchAll(PDO::FETCH_KEY_PAIR);
     }
 
     /** Somebody else changes the entry later on. */
@@ -129,6 +151,18 @@ final class World
         foreach ($names as $name) {
             $this->run('UPDATE kimai2_timesheet SET rate = 0, hourly_rate = 0 WHERE id = ?', [$this->id($name)]);
         }
+    }
+
+    /** Like an import: an amount without the hourly rate it came from. */
+    public function forgetHourlyRate(string $name): void
+    {
+        $this->run('UPDATE kimai2_timesheet SET hourly_rate = NULL WHERE id = ?', [$this->id($name)]);
+    }
+
+    /** Like an import: seconds in the times, and a duration that is not end minus begin. */
+    public function setOddTimes(string $name): void
+    {
+        $this->run('UPDATE kimai2_timesheet SET start_time = start_time + INTERVAL 7 SECOND, end_time = end_time + INTERVAL 42 SECOND, duration = 5400 WHERE id = ?', [$this->id($name)]);
     }
 
     public function renameProject(string $entry, string $name): void

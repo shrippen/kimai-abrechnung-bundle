@@ -3,7 +3,7 @@
 /**
  * CI: bills, undoes and reopens entries in a running Kimai and looks at the export flag in the database.
  *
- *   php dev/e2e/billing.php <base url> <admin password>      env: DATABASE_URL
+ *   php dev/e2e/billing.php <base url> <admin password>      env: DATABASE_URL, KIMAI (directory)
  *
  * Every function test*() runs on fresh entries (World::reset()). dev/ci.sh starts this.
  */
@@ -259,7 +259,9 @@ function testBillSeveralEntriesTwice(World $world, Closure $as): void
 
 function testBillKeepsAmounts(World $world, Closure $as): void
 {
-    // Kimai calculates duration and amount anew whenever an entry is saved
+    // Kimai calculates times and amounts anew whenever an entry is saved
+    $world->forgetHourlyRate('mia_may');
+    $world->setOddTimes('mia_print');
     $before = $world->amounts();
     $answer = $as('admin')->set('mark', $world->ids('mia_april', 'mia_may', 'mia_print', 'ben_may', 'kim_may'));
     same($before, $world->amounts(), 'amounts after billing');
@@ -417,6 +419,52 @@ function testReopenNeedsPermission(World $world, Closure $as): void
 
     outcome(422, BEFORE, $answer, $world);
     same($world->ids('mia_billed'), $answer['json']['skipped'], 'skipped');
+}
+
+// ── Check of old amounts ──
+
+/** Output of the console command, without line breaks. */
+function checkAmounts(string $locale): string
+{
+    exec(sprintf('php -d memory_limit=-1 %s/bin/console -n kimai:bundle:abrechnung:check-amounts --locale=%s 2>&1', escapeshellarg((string) getenv('KIMAI')), $locale), $lines, $status);
+    same(0, $status, 'exit code, ' . implode("\n", $lines));
+
+    return preg_replace('/\s+/', ' ', implode(' ', $lines));
+}
+
+function testCheckListsLostAmounts(World $world, Closure $as): void
+{
+    same(true, str_contains(checkAmounts('en'), '0 entries with an amount of 0'), 'nothing to find');
+
+    // no rate at all, a fixed rate of 0 at the project, end = begin, reopened after billing
+    $world->loseAmount('mia_may', ['hourly_rate' => 0]);
+    $world->loseAmount('mia_print', ['hourly_rate' => null, 'fixed_rate' => 0, 'duration' => 0]);
+    $world->loseAmount('ben_may', ['duration' => 0]);
+    $world->loseAmount('kim_may', ['hourly_rate' => 0, 'exported' => 0]);
+    // not from Kimai's calculation: 1 h at 80 €
+    $world->loseAmount('mia_billed', []);
+    $world->forgetHourlyRate('mia_april');
+    $text = checkAmounts('de');
+
+    $rows = [
+        $world->id('ben_may') . ' Alpenblick Test AG Messestand 2025-05-02 0:00 0.00 CHF abgerechnet Dauer 0',
+        $world->id('kim_may') . ' Alpenblick Test AG Messestand 2025-05-03 1:00 0.00 CHF offen Stundensatz 0',
+        $world->id('mia_print') . ' Nordlicht Test GmbH Broschüre 2025-05-31 0:00 0.00 EUR abgerechnet Festpreis 0',
+        $world->id('mia_may') . ' Nordlicht Test GmbH Webseite 2025-05-01 2:00 0.00 EUR abgerechnet Stundensatz 0',
+        $world->id('mia_billed') . ' Nordlicht Test GmbH Webseite 2025-05-10 1:00 0.00 EUR abgerechnet unklar, Satz vorhanden',
+    ];
+    foreach (['5 Einträge', ...$rows, 'Einträge mit Betrag, aber ohne gespeicherten Satz: 1'] as $part) {
+        same(true, str_contains($text, $part), "\"$part\" in: $text");
+    }
+}
+
+function testCheckOnlyReads(World $world, Closure $as): void
+{
+    $world->loseAmount('mia_may', ['hourly_rate' => 0]);
+    $before = $world->checksums();
+
+    checkAmounts('en');
+    same($before, $world->checksums(), 'checksums of all tables');
 }
 
 // ── Run ──
