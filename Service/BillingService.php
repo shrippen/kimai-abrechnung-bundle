@@ -120,7 +120,7 @@ final class BillingService
             $this->amounts->during($timesheet, fn () => $this->timesheetService->saveTimesheet($timesheet));
 
             return true;
-        } catch (\Exception $ex) {
+        } catch (\Throwable $ex) {
             $this->logger->critical($ex->getMessage());
 
             if ($this->repository->isExported((int) $timesheet->getId()) === $action->isExported()) {

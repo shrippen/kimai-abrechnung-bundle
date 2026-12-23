@@ -35,7 +35,10 @@ final class FailingListener
     private function failOn(string $moment, ?string $description): void
     {
         if ($description === 'fail ' . $moment) {
-            throw new \RuntimeException('e2e: failed ' . $moment . ' saving');
+            $message = 'e2e: failed ' . $moment . ' saving';
+
+            // both kinds PHP knows: an error and an exception
+            throw $moment === 'after' ? new \TypeError($message) : new \RuntimeException($message);
         }
     }
 }
