@@ -29,10 +29,12 @@ Entries without an amount stand out, the sums can be downloaded, and the menu sh
   changed do not come back.
 - Without JavaScript, the list keeps its sorting after billing, and a saved default filter no longer
   replaces the one in use.
+- If another plugin fails while an entry is saved, the message and "Undo" follow what is really
+  stored. Before, a billed entry could be called "not saved".
 
 #### Note
 - For the notice, the browser of users with the right `plugins` asks
-  `https://shrippen.github.io/versions.json`. GitHub sees the IP address of the user and the address
+  `https://shrippen.github.io/versions.json`, at most once a day. GitHub sees the IP address of the user and the address
   of this Kimai. Turn it off under "System › Settings › Billing".
 - An "Undo" that is still open during the update can no longer be used. Reopening the entries under
   status "Billed" needs the right `edit_exported_timesheet`, which only admins have by default; so
@@ -64,9 +66,12 @@ Einträge ohne Betrag fallen auf, die Summen lassen sich herunterladen, und das 
   geänderte Beträge kommen nicht zurück.
 - Ohne JavaScript behält die Liste nach dem Abrechnen ihre Sortierung, und ein gespeicherter
   Standardfilter ersetzt nicht mehr den benutzten.
+- Scheitert ein anderes Plugin beim Speichern eines Eintrags, richten sich Meldung und „Rückgängig“
+  nach dem, was wirklich gespeichert ist. Bisher konnte ein abgerechneter Eintrag als „nicht
+  gespeichert“ gelten.
 
 #### Hinweis
-- Für den Hinweis fragt der Browser von Benutzern mit dem Recht `plugins`
+- Für den Hinweis fragt der Browser von Benutzern mit dem Recht `plugins` höchstens einmal am Tag
   `https://shrippen.github.io/versions.json` ab. GitHub sieht dabei die IP-Adresse des Benutzers und
   die Adresse dieses Kimai. Abschalten unter „System › Einstellungen › Abrechnung“.
 - Ein beim Update noch offenes „Rückgängig“ geht danach nicht mehr. Zurücknehmen unter Status
