@@ -216,7 +216,7 @@
       </trans-unit>
       <trans-unit id="a054" resname="abrechnung.update_check_help">
         <source>abrechnung.update_check_help</source>
-        <target>Der Browser von Benutzern mit dem Recht „plugins“ fragt einmal am Tag shrippen.github.io nach der neuesten Version, nach einem Fehler beim nächsten Seitenaufruf erneut. GitHub sieht dabei die IP-Adresse des Benutzers und die Adresse dieses Kimai.</target>
+        <target>Der Browser von Benutzern mit dem Recht „plugins“ fragt einmal am Tag shrippen.github.io nach der neuesten Version. GitHub sieht dabei die IP-Adresse des Benutzers und die Adresse dieses Kimai.</target>
       </trans-unit>
       <trans-unit id="a055" resname="abrechnung.check.found">
         <source>abrechnung.check.found</source>
