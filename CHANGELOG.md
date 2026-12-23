@@ -34,8 +34,8 @@ Entries without an amount stand out, the sums can be downloaded, and the menu sh
 
 #### Note
 - For the notice, the browser of users with the right `plugins` asks
-  `https://shrippen.github.io/versions.json`, at most once a day. GitHub sees the IP address of the user and the address
-  of this Kimai. Turn it off under "System › Settings › Billing".
+  `https://shrippen.github.io/versions.json` once a day per browser. GitHub sees the IP address of the
+  user and the address of this Kimai. Turn it off under "System › Settings › Billing".
 - An "Undo" that is still open during the update can no longer be used. Reopening the entries under
   status "Billed" needs the right `edit_exported_timesheet`, which only admins have by default; so
   finish open ones before the update.
@@ -71,7 +71,7 @@ Einträge ohne Betrag fallen auf, die Summen lassen sich herunterladen, und das 
   gespeichert“ gelten.
 
 #### Hinweis
-- Für den Hinweis fragt der Browser von Benutzern mit dem Recht `plugins` höchstens einmal am Tag
+- Für den Hinweis fragt jeder Browser von Benutzern mit dem Recht `plugins` einmal am Tag
   `https://shrippen.github.io/versions.json` ab. GitHub sieht dabei die IP-Adresse des Benutzers und
   die Adresse dieses Kimai. Abschalten unter „System › Einstellungen › Abrechnung“.
 - Ein beim Update noch offenes „Rückgängig“ geht danach nicht mehr. Zurücknehmen unter Status
