@@ -79,15 +79,15 @@ class OpenItemsRepository
     }
 
     /**
-     * Entries, open or billed, with an amount of 0 that Kimai has calculated. Without any rate (both null) it
-     * never has, so the amount was 0 before. For the console: no permission check.
+     * Entries, open or billed, with an amount of 0 and a stored rate. Without any (both null) Kimai has never
+     * calculated the entry, so its amount was 0 before. For the console: no permission check.
      *
-     * @return array<int, array{id: int, customer: string, currency: string, project: string, date: \DateTimeInterface, duration: int|null, rate: float, exported: bool, fixedRate: float|null, modified: \DateTimeInterface|null}>
+     * @return array<int, array{id: int, customer: string, currency: string, project: string, date: \DateTimeInterface, duration: int|null, rate: float, exported: bool, hourlyRate: float|null, fixedRate: float|null, modified: \DateTimeInterface|null}>
      */
     public function findCalculatedToZero(): array
     {
         return $this->stoppedBillable()
-            ->select('t.id', 'c.name AS customer', 'c.currency', 'p.name AS project', 't.date', 't.duration', 't.rate', 't.exported', 't.fixedRate', 't.modifiedAt AS modified')
+            ->select('t.id', 'c.name AS customer', 'c.currency', 'p.name AS project', 't.date', 't.duration', 't.rate', 't.exported', 't.hourlyRate', 't.fixedRate', 't.modifiedAt AS modified')
             ->join('t.project', 'p')
             ->join('p.customer', 'c')
             ->andWhere('t.rate = 0', 't.hourlyRate IS NOT NULL OR t.fixedRate IS NOT NULL')

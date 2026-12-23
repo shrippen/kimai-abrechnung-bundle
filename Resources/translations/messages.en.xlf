@@ -298,6 +298,10 @@
         <source>abrechnung.check.reason.hourly_rate</source>
         <target>Hourly rate 0</target>
       </trans-unit>
+      <trans-unit id="a075" resname="abrechnung.check.reason.unclear">
+        <source>abrechnung.check.reason.unclear</source>
+        <target>unclear, rate exists</target>
+      </trans-unit>
       <trans-unit id="a100" resname="abrechnung.all_customers">
         <source>abrechnung.all_customers</source>
         <target>All customers</target>

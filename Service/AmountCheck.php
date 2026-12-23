@@ -26,14 +26,16 @@ final class AmountCheck
      * Also entries that never had an amount: the database does not tell them apart.
      *
      * @return array<int, array<string, mixed>> see OpenItemsRepository::findCalculatedToZero(), and "reason":
-     *                                          what is 0, "fixed_rate", "duration" or "hourly_rate"
+     *                                          what is 0, "fixed_rate", "duration" or
+     *                                          "hourly_rate"; "unclear" with a rate and a duration
      */
     public function findZeroAmounts(): array
     {
         return array_map(fn (array $entry) => $entry + ['reason' => match (true) {
             $entry['fixedRate'] !== null => 'fixed_rate',
             (int) $entry['duration'] === 0 => 'duration',
-            default => 'hourly_rate',
+            (float) $entry['hourlyRate'] === 0.0 => 'hourly_rate',
+            default => 'unclear',
         }], $this->repository->findCalculatedToZero());
     }
 
