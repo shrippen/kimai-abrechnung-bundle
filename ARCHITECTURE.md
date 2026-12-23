@@ -14,16 +14,16 @@ plugin has no tables of its own; it reads and changes Kimai's entries.
 
 | Path | Its one task |
 |---|---|
-| `Controller/AbrechnungController.php` | The page and its actions (bill, undo, reopen): reads the request, asks for the work, builds the answer as page or JSON. |
-| `Service/` (target; does not exist yet) | The work, one class per task: setting the export state of entries with its permission check and result message; grouping entries by customer and project with sums; the undo entries kept in the session. |
+| `Controller/AbrechnungController.php` | The page, its actions (bill, undo, reopen) and its CSV download: reads the request, asks for the work, builds the answer as page, JSON or file. |
+| `Service/` | The work, one class per task: `BillingService` sets the export state of entries with its permission check and result message; `OpenItems` gives the page its entries and the menu their number; `ItemGrouper` groups entries by customer and project with sums; `CsvExport` writes these sums as CSV; `UpdateCheck` says whether the page may look for a newer version; `UndoStore` keeps the undo entries in the session. |
 | `Repository/Query/AbrechnungQuery.php` | The filter of the page: customers, users, search term, state, period, sorting. The one place that knows which fields a filter has, their limits and defaults. |
 | `Repository/OpenItemsRepository.php` | Every query for Kimai's entries: the list for a filter, entries by id. |
 | `Form/AbrechnungToolbarForm.php` | The filter as the toolbar form of the page. |
-| `EventSubscriber/` | Hooks into Kimai: the menu entry, the page's actions (`Actions/`). |
+| `EventSubscriber/` | Hooks into Kimai: the menu entry, the page's actions (`Actions/`), the plugin's settings. |
 | `Resources/views/abrechnung/` | The page template. `Resources/views/_kit/` is the vendored Kimai plugin kit, never edited here. |
 | `Resources/translations/` | All texts, German and English, same keys in both. `kpu.*.xlf` are the kit's texts, vendored and never edited here. |
 | `AbrechnungBundle.php`, `DependencyInjection/`, `Resources/config/` | Registration in Kimai: services and routes. |
-| `dev/` | Checks: translations, and `ci.sh`, which installs the release zip into Kimai and loads the pages. |
+| `dev/` | Checks: translations, and `ci.sh`, which installs the release zip into Kimai and starts `e2e/`: invented entries that are billed, undone and reopened over HTTP. |
 | `demo/`, `docs/`, `scripts/`, `tools/` | Not part of the plugin zip: demo data, landing page, release and check scripts. |
 
 ## Layers
@@ -65,7 +65,7 @@ plugin has no tables of its own; it reads and changes Kimai's entries.
 |---|---|
 | A new filter field | `Repository/Query/AbrechnungQuery.php`, `Form/AbrechnungToolbarForm.php`, the query in `Repository/OpenItemsRepository.php`, translations |
 | A new column or sum on the page | The grouping service, `Resources/views/abrechnung/index.html.twig`, translations |
-| A new action on entries | A route in the controller, the service that changes the export state, a button in the template, a call in `dev/ci.sh`, translations |
+| A new action on entries | A route in the controller, the service that changes the export state, a button in the template, a test in `dev/e2e/billing.php`, translations |
 | A new query | `Repository/OpenItemsRepository.php` |
 | A new page | `Controller/`, a template, `EventSubscriber/MenuSubscriber.php`, `EventSubscriber/Actions/`, translations (routes come from the controller's attributes) |
 | A new text | `Resources/translations/messages.*.xlf` or `flashmessages.*.xlf`, German and English, same key |
@@ -74,18 +74,7 @@ plugin has no tables of its own; it reads and changes Kimai's entries.
 
 ## Known deviations
 
-- There is no `Service/`: the controller builds the page, computes the navigation,
-  groups and sums, changes the export state and keeps the undo entries, in one file of
-  704 lines (`AUDIT.md`, finding 4).
-- The controller loads entries from Kimai's repository itself for bill and undo
-  (`AUDIT.md`, finding 5).
-- Bill and undo run the same steps twice (`AUDIT.md`, finding 3).
-- Which filter fields an address carries is listed in three places that already
-  differ (`AUDIT.md`, finding 2).
-- The mapping to Kimai's export states stands twice, once in bare numbers
-  (`AUDIT.md`, finding 1); year limits and the default sorting stand several times
-  (`AUDIT.md`, finding 8).
+- The export link picks its filter fields by hand (`AUDIT.md`, finding 2).
 - The template writes the bill and reopen buttons six times (`AUDIT.md`, finding 6).
-- Three constants of the controller are public without need (`AUDIT.md`, finding 9).
-- No test checks a rule; the end-to-end check calls neither bill nor undo
+- No rule has a test that runs without Kimai; `dev/e2e/` checks them end to end
   (`AUDIT.md`, finding 7).

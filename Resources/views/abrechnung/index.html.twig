@@ -63,7 +63,17 @@
         {label: 'abrechnung.kpi.customers'|trans, value: totals.customers|amount},
     ]) %}
 
-    {{ kit.kpi_bar(tiles) }}
+    {# the gap shows only when kit.js finds a newer version and reveals the hint #}
+    <div class="d-flex flex-column gap-3">
+        {{ kit.update_hint('kimai-abrechnung', plugin_version, {enabled: update_check}) }}
+        {{ kit.kpi_bar(tiles) }}
+    </div>
+
+    {% if totals.no_amount > 0 %}
+        <div class="kpu-hint-cards">
+            {{ kit.hint_card('abrechnung.no_amount_hint'|trans({'%count%': totals.no_amount}), {type: 'warning', why: 'abrechnung.no_amount_why'|trans}) }}
+        </div>
+    {% endif %}
 
     {% if groups is empty %}
         {% if query.countFilter() > 0 %}
@@ -77,6 +87,10 @@
             {% set customer = group.customer %}
             {% set currency = group.currency %}
             {% set show_group_amount = can_view_rate and not group.rate_hidden %}
+            {% set customer_sums = show_group_amount ? [group.duration|duration, group.amount|money(currency)] : [group.duration|duration] %}
+            {% if group.oldest is not null %}
+                {% set customer_sums = ['abrechnung.oldest'|trans({'%date%': group.oldest|date_short})]|merge(customer_sums) %}
+            {% endif %}
 
             {% set customer_actions = {} %}
             {% if group.markable_ids is not empty %}
@@ -114,7 +128,7 @@
                 {{ kit.group_header(
                     customer.name,
                     customer.color|colorize(customer.name),
-                    show_group_amount ? [group.duration|duration, group.amount|money(currency)] : [group.duration|duration],
+                    customer_sums,
                     customer_actions
                 ) }}
                 {{ tables.datatable_header('abrechnung', columns, null, {boxClass: 'kpu-table-wrap', columnConfig: false, sticky: false, reload: 'kimai.timesheetUpdate kimai.timesheetDelete'}) }}
@@ -137,6 +151,7 @@
                         ) }}
                         {% for item in proj.items %}
                             {% set row = rows[item.id] %}
+                            {% set warning = row.no_amount ? kit.status_badge('warning', 'abrechnung.no_amount'|trans) : '' %}
                             {% set row_actions = {} %}
                             {% if row.can_mark %}
                                 {% set row_actions = row_actions|merge({'success': {url: '#', title: 'abrechnung.mark', translation_domain: 'messages', attr: {'data-kpu-post': mark_url, 'data-kpu-token': mark_token, 'data-kpu-ids': item.id}}}) %}
@@ -154,6 +169,7 @@
                                 <td class="{{ datatable_column_class('abrechnung', 'date') }} kpu-num">{{ item.begin|date_short }}</td>
                                 <td class="{{ datatable_column_class('abrechnung', 'description') }}">
                                     {%- if item.description is not empty %}{{ item.description }}{% else %}<span class="text-body-secondary">{{ item.activity.name }}</span>{% endif -%}
+                                    {%- if not show_status %} {{ warning }}{% endif -%}
                                 </td>
                                 <td class="{{ datatable_column_class('abrechnung', 'activity') }}">{{ item.activity.name }}</td>
                                 <td class="{{ datatable_column_class('abrechnung', 'user') }}">{{ item.user.displayName }}</td>
@@ -162,7 +178,7 @@
                                     <td class="{{ datatable_column_class('abrechnung', 'rate') }} kpu-num">{% if row.rate_visible %}{{ item.rate|money(currency) }}{% else %}&ndash;{% endif %}</td>
                                 {% endif %}
                                 {% if show_status %}
-                                    <td class="{{ datatable_column_class('abrechnung', 'status') }}">{{ kit.status_badge(item.exported ? 'billed' : 'open') }}</td>
+                                    <td class="{{ datatable_column_class('abrechnung', 'status') }}">{{ kit.status_badge(item.exported ? 'billed' : 'open') }}{% if warning %} <span class="d-block d-sm-inline">{{ warning }}</span>{% endif %}</td>
                                 {% endif %}
                                 <td class="{{ datatable_column_class('abrechnung', 'actions') }}">{{ widgets.table_actions(row_actions) }}</td>
                             </tr>

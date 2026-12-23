@@ -66,17 +66,17 @@ Keine eigenen Permissions – vermeidet Rollen-Duplikate im Kimai-Admin.
 
 ## Technische Details
 
-Stand des Codes. Der Soll-Aufbau (wohin Gruppierung, Rechteprüfung und Rückgängig gehören) steht in `ARCHITECTURE.md`.
+Stand des Codes. Der Aufbau steht in `ARCHITECTURE.md`.
 
 ### Repository
 - `OpenItemsRepository`: nutzt `TimesheetRepository::getTimesheetsForQuery()` mit `TimesheetQuery` (`setCurrentUser()` → Team-Berechtigungen wie in Kimai; Kimai lädt Projekt/Kunde/Tätigkeit/User gebündelt)
 - Filter: billable, nicht exportiert, beendet
 - Monats-/Jahresgrenzen über `DateTimeFactory` in der Zeitzone des Users
 - Kunden-/Benutzer-Filter über Kimais `CustomerType`/`UserType` (sichtbare Kunden, aktive Benutzer, Team-Scoping); ungültige Werte setzt Kimais Suchformular zurück
-- Gruppierung in PHP (nach Customer → Project)
+- Gruppierung in PHP (nach Customer → Project): `Service/ItemGrouper`
 
 ### Controller
-- `AbrechnungController`: GET-Index, POST-Mark, POST-Undo
+- `AbrechnungController`: GET-Index, POST-Mark, POST-Undo; der Ablauf liegt in `Service/BillingService`, das Rückgängig-Fenster in `Service/UndoStore`
 - AJAX-Erkennung: `X-Requested-With: XMLHttpRequest` Header
 - CSRF-Token (`abrechnung.mark`) wird im AJAX- und Formular-Pfad geprüft
 - `action=mark|unmark` setzt `exported` für alle übergebenen IDs (idempotent); Rechte pro Eintrag über den Voter `edit_export`, Zurücknehmen zusätzlich `edit_exported_timesheet` (wie Kimais API, ohne Ausnahme)
@@ -91,5 +91,4 @@ Stand des Codes. Der Soll-Aufbau (wohin Gruppierung, Rechteprüfung und Rückgä
 
 ## Offene Punkte / Zukunft
 
-- Badge-Anzahl im Sidebar-Menü (optional, Tabler-kompatibel prüfen)
-- Export der Abrechnungsübersicht (CSV/PDF)
+- Abrechnungsübersicht als PDF (CSV gibt es)

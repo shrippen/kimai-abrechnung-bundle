@@ -2,15 +2,22 @@
 
 namespace KimaiPlugin\AbrechnungBundle\EventSubscriber;
 
+use App\Entity\User;
 use App\Event\ConfigureMainMenuEvent;
 use App\Utils\MenuItemModel;
+use KimaiPlugin\AbrechnungBundle\Service\OpenItems;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
-use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 class MenuSubscriber implements EventSubscriberInterface
 {
-    public function __construct(private readonly AuthorizationCheckerInterface $security)
-    {
+    /** Tabler's name; the one colour that stays readable with Kimai's theme and with Knust. */
+    private const BADGE_COLOR = 'primary';
+
+    public function __construct(
+        private readonly Security $security,
+        private readonly OpenItems $openItems,
+    ) {
     }
 
     public static function getSubscribedEvents(): array
@@ -39,7 +46,23 @@ class MenuSubscriber implements EventSubscriberInterface
             $item = new MenuItemModel('abrechnung', 'menu.abrechnung', 'abrechnung_index', [], 'invoice');
             $item->setTranslationDomain('messages');
             $item->setChildRoutes(['abrechnung_index', 'abrechnung_mark']);
+            $this->addCount($item);
             $invoice->addChild($item);
         }
+    }
+
+    /**
+     * Badge with the number of open entries; none without any.
+     */
+    private function addCount(MenuItemModel $item): void
+    {
+        $user = $this->security->getUser();
+        $count = $user instanceof User ? $this->openItems->count($user) : 0;
+        if ($count === 0) {
+            return;
+        }
+
+        $item->setBadge((string) $count);
+        $item->setBadgeColor(self::BADGE_COLOR);
     }
 }

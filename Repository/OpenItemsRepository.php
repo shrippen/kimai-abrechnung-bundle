@@ -28,22 +28,14 @@ class OpenItemsRepository
         ?\DateTimeInterface $dateFrom = null,
         ?\DateTimeInterface $dateTo = null,
     ): array {
-        $query = new TimesheetQuery(false);
-        $query->setCurrentUser($currentUser);
-        $query->setBillable(true);
-        $query->setState(TimesheetQuery::STATE_STOPPED);
-        $query->setExported(match ($filter->getState()) {
-            AbrechnungQuery::STATE_BILLED => TimesheetQuery::STATE_EXPORTED,
-            AbrechnungQuery::STATE_ALL => TimesheetQuery::STATE_ALL,
-            default => TimesheetQuery::STATE_NOT_EXPORTED,
-        });
+        $query = $this->billableQuery($currentUser, $filter);
 
         $orderBy = $filter->getOrderBy();
         if ($orderBy === 'user') {
             // TimesheetQuery has no user order; the page sorts by user within each project instead
-            $orderBy = 'begin';
+            $orderBy = AbrechnungQuery::DEFAULT_ORDER_BY;
         }
-        $query->setOrderBy(\in_array($orderBy, TimesheetQuery::TIMESHEET_ORDER_ALLOWED, true) ? $orderBy : 'begin');
+        $query->setOrderBy(\in_array($orderBy, TimesheetQuery::TIMESHEET_ORDER_ALLOWED, true) ? $orderBy : AbrechnungQuery::DEFAULT_ORDER_BY);
         $query->setOrder($filter->getOrder());
 
         if ($filter->hasSearchTerm()) {
@@ -75,5 +67,40 @@ class OpenItemsRepository
         }
 
         return $items;
+    }
+
+    /**
+     * Counts by the state of the filter only; one COUNT, no entry is loaded.
+     */
+    public function countItems(User $currentUser, AbrechnungQuery $filter): int
+    {
+        return $this->timesheetRepository->getPagerfantaForQuery($this->billableQuery($currentUser, $filter))->getNbResults();
+    }
+
+    private function billableQuery(User $currentUser, AbrechnungQuery $filter): TimesheetQuery
+    {
+        $query = new TimesheetQuery(false);
+        $query->setCurrentUser($currentUser);
+        $query->setBillable(true);
+        $query->setState(TimesheetQuery::STATE_STOPPED);
+        $query->setExported($filter->getExportedFilter());
+
+        return $query;
+    }
+
+    /**
+     * Without any permission check: the caller checks each entry.
+     *
+     * @param int[] $ids
+     * @return array<int, Timesheet> by id
+     */
+    public function findByIds(array $ids): array
+    {
+        $timesheets = [];
+        foreach ($this->timesheetRepository->findBy(['id' => $ids]) as $timesheet) {
+            $timesheets[$timesheet->getId()] = $timesheet;
+        }
+
+        return $timesheets;
     }
 }

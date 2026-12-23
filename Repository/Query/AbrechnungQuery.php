@@ -5,6 +5,7 @@ namespace KimaiPlugin\AbrechnungBundle\Repository\Query;
 use App\Entity\Customer;
 use App\Entity\User;
 use App\Repository\Query\BaseQuery;
+use App\Repository\Query\TimesheetQuery;
 
 /**
  * Filter of the billing page (toolbar search form).
@@ -19,7 +20,11 @@ class AbrechnungQuery extends BaseQuery
     public const STATE_BILLED = 'billed';
     public const STATE_ALL = 'all';
 
+    public const DEFAULT_ORDER_BY = 'begin';
     public const ORDER_ALLOWED = ['begin', 'duration', 'rate', 'user', 'description'];
+
+    private const FIRST_YEAR = 1970;
+    private const LAST_YEAR = 2999;
 
     /** @var array<Customer> */
     private array $customers = [];
@@ -31,7 +36,7 @@ class AbrechnungQuery extends BaseQuery
     public function __construct()
     {
         $this->setDefaults([
-            'orderBy' => 'begin',
+            'orderBy' => self::DEFAULT_ORDER_BY,
             'order' => self::ORDER_ASC,
             'customers' => [],
             'users' => [],
@@ -111,7 +116,7 @@ class AbrechnungQuery extends BaseQuery
         if (preg_match('/^(\d{4})-(\d{2})$/', $period, $m) === 1) {
             $year = (int) $m[1];
             $month = (int) $m[2];
-            if ($year >= 1970 && $year <= 2999 && $month >= 1 && $month <= 12) {
+            if (self::isYear($year) && $month >= 1 && $month <= 12) {
                 return \sprintf('%04d-%02d', $year, $month);
             }
 
@@ -121,10 +126,15 @@ class AbrechnungQuery extends BaseQuery
         if (preg_match('/^\d{4}$/', $period) === 1) {
             $year = (int) $period;
 
-            return ($year >= 1970 && $year <= 2999) ? (string) $year : null;
+            return self::isYear($year) ? (string) $year : null;
         }
 
         return null;
+    }
+
+    private static function isYear(int $year): bool
+    {
+        return $year >= self::FIRST_YEAR && $year <= self::LAST_YEAR;
     }
 
     /**
@@ -147,5 +157,63 @@ class AbrechnungQuery extends BaseQuery
     public function setState(?string $state): void
     {
         $this->state = \in_array($state, [self::STATE_OPEN, self::STATE_BILLED, self::STATE_ALL], true) ? $state : self::STATE_OPEN;
+    }
+
+    /**
+     * The state as Kimai's export filter knows it, for the list and for the link to Kimai's export page.
+     */
+    public function getExportedFilter(): int
+    {
+        return match ($this->state) {
+            self::STATE_BILLED => TimesheetQuery::STATE_EXPORTED,
+            self::STATE_ALL => TimesheetQuery::STATE_ALL,
+            default => TimesheetQuery::STATE_NOT_EXPORTED,
+        };
+    }
+
+    /**
+     * The filter as URL parameters, defaults left out (period navigation, export link, redirect).
+     *
+     * @return array<string, mixed>
+     */
+    public function toParams(): array
+    {
+        return self::cleanParams([
+            'customers' => array_map(fn (Customer $customer) => $customer->getId(), $this->customers),
+            'users' => array_map(fn (User $user) => $user->getId(), $this->users),
+            'searchTerm' => $this->getSearchTerm()?->getOriginalSearch(),
+            'state' => $this->state,
+            'orderBy' => $this->getOrderBy(),
+            'order' => $this->getOrder(),
+            'period' => $this->period,
+        ]);
+    }
+
+    /**
+     * Reads the filter out of URL parameters: the one list of the fields an address carries.
+     * Unknown, invalid and default values are dropped, e.g. {state: open, order: DESC, x: 1} -> {order: DESC}.
+     *
+     * @param array<string, mixed> $raw
+     * @return array<string, mixed>
+     */
+    public static function cleanParams(array $raw): array
+    {
+        $params = [];
+        foreach (['customers', 'users'] as $name) {
+            $ids = array_map('intval', array_filter((array) ($raw[$name] ?? []), 'is_scalar'));
+            $params[$name] = array_values(array_filter($ids, fn (int $id) => $id > 0));
+        }
+
+        $text = array_map('strval', array_filter($raw, 'is_scalar'));
+        $params['searchTerm'] = $text['searchTerm'] ?? '';
+
+        // null for an unknown value and for the default
+        $pick = fn (string $name, array $allowed) => \in_array($text[$name] ?? null, $allowed, true) ? $text[$name] : null;
+        $params['state'] = $pick('state', [self::STATE_BILLED, self::STATE_ALL]);
+        $params['orderBy'] = $pick('orderBy', array_diff(self::ORDER_ALLOWED, [self::DEFAULT_ORDER_BY]));
+        $params['order'] = $pick('order', [self::ORDER_DESC]);
+        $params['period'] = self::normalizePeriod($text['period'] ?? null);
+
+        return array_filter($params, fn (mixed $value) => $value !== null && $value !== '' && $value !== []);
     }
 }

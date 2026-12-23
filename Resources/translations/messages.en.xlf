@@ -170,6 +170,54 @@
         <source>abrechnung.result.conflict</source>
         <target>{1}1 entry not reverted: changed in the meantime|[0,Inf[%count% entries not reverted: changed in the meantime</target>
       </trans-unit>
+      <trans-unit id="a043" resname="abrechnung.no_amount">
+        <source>abrechnung.no_amount</source>
+        <target>No amount, usually the hourly rate is missing</target>
+      </trans-unit>
+      <trans-unit id="a044" resname="abrechnung.no_amount_hint">
+        <source>abrechnung.no_amount_hint</source>
+        <target>{1}1 open entry without an amount|[0,Inf[%count% open entries without an amount</target>
+      </trans-unit>
+      <trans-unit id="a045" resname="abrechnung.no_amount_why">
+        <source>abrechnung.no_amount_why</source>
+        <target>Usually the hourly rate is missing. It can be added in the entry before billing. Set work that is free of charge to “not billable” in the entry, then it no longer appears here. Billing works without an amount, too.</target>
+      </trans-unit>
+      <trans-unit id="a046" resname="abrechnung.result.no_amount">
+        <source>abrechnung.result.no_amount</source>
+        <target>%count% of them without an amount</target>
+      </trans-unit>
+      <trans-unit id="a047" resname="abrechnung.oldest">
+        <source>abrechnung.oldest</source>
+        <target>Oldest: %date%</target>
+      </trans-unit>
+      <trans-unit id="a048" resname="abrechnung.csv">
+        <source>abrechnung.csv</source>
+        <target>Download as CSV</target>
+      </trans-unit>
+      <trans-unit id="a049" resname="abrechnung.csv.customer">
+        <source>abrechnung.csv.customer</source>
+        <target>Customer</target>
+      </trans-unit>
+      <trans-unit id="a050" resname="abrechnung.csv.project">
+        <source>abrechnung.csv.project</source>
+        <target>Project</target>
+      </trans-unit>
+      <trans-unit id="a051" resname="abrechnung.csv.hours">
+        <source>abrechnung.csv.hours</source>
+        <target>Hours</target>
+      </trans-unit>
+      <trans-unit id="a052" resname="abrechnung.csv.currency">
+        <source>abrechnung.csv.currency</source>
+        <target>Currency</target>
+      </trans-unit>
+      <trans-unit id="a053" resname="abrechnung.update_check">
+        <source>abrechnung.update_check</source>
+        <target>Check for updates</target>
+      </trans-unit>
+      <trans-unit id="a054" resname="abrechnung.update_check_help">
+        <source>abrechnung.update_check_help</source>
+        <target>The browser of users with the right "plugins" asks shrippen.github.io for the newest version once a day, after an error again with the next page. GitHub sees the IP address of the user and the address of this Kimai.</target>
+      </trans-unit>
       <trans-unit id="a100" resname="abrechnung.all_customers">
         <source>abrechnung.all_customers</source>
         <target>All customers</target>
