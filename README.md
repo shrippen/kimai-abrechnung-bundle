@@ -48,8 +48,8 @@ docker restart kimai_app
 Gibt es eine neuere Version, steht oben auf der Seite ein Hinweis mit Link, nur für Benutzer mit dem Recht `plugins`.
 
 - Abgerufen wird `https://shrippen.github.io/versions.json`, ohne Parameter, Cookies und Referrer.
-- Der Abruf kommt aus dem Browser dieser Benutzer, nie vom Server: einmal am Tag, nach einem gescheiterten Abruf beim
-  nächsten Seitenaufruf erneut. GitHub Pages sieht dabei die IP-Adresse und die Adresse der Kimai-Instanz (`Origin`).
+- Der Abruf kommt aus dem Browser dieser Benutzer, nie vom Server: einmal am Tag. GitHub Pages sieht
+  dabei die IP-Adresse und die Adresse der Kimai-Instanz (`Origin`).
 - Abschalten: **System › Einstellungen › Abrechnung › Nach Updates suchen**.
 
 ## Berechtigungen
