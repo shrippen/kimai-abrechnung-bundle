@@ -20,7 +20,6 @@ Ein Kimai Plugin für die Abrechnungsübersicht. Zeigt alle abrechenbaren, noch 
 Die Oberfläche folgt dem gemeinsamen UI-Leitfaden der Plugins
 [kimai-plugin-ui](https://github.com/shrippen/Kante/tree/main/kimai/kit) (`GUIDELINES.md`, `CHECKLIST.md`). Das UI-Kit liegt in
 `Resources/views/_kit/` und `Resources/translations/kpu.*.xlf` und wird nur per `kimai/kit/bin/sync.sh` aus dem Kante-Repo aktualisiert, nie von Hand.
-Stand der Umstellung: [UI-TODO.md](UI-TODO.md).
 
 ## Voraussetzungen
 

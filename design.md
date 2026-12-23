@@ -82,13 +82,10 @@ Stand des Codes. Der Aufbau steht in `ARCHITECTURE.md`.
 - `action=mark|unmark` setzt `exported` für alle übergebenen IDs (idempotent); Rechte pro Eintrag über den Voter `edit_export`, Zurücknehmen zusätzlich `edit_exported_timesheet` (wie Kimais API, ohne Ausnahme)
 - `undo/{id}`: Rückgängig-Fenster nach GUIDELINES 3.5 – Mark legt `abrechnung.undo.<id>` in der Session ab (Benutzer, IDs, vorheriger Zustand, `modified_at` je Eintrag, Zeit); Undo nur mit diesem Eintrag, gleicher Benutzer, ≤ 15 min, nur diese IDs, nur unveränderte Einträge; danach wird der Eintrag gelöscht. Innerhalb des Fensters ist `edit_exported_timesheet` für die Rücknahme der eigenen Abrechnung nicht nötig (vom Product Owner freigegeben), `edit_export` schon
 - Fehler beim Speichern werden pro Eintrag abgefangen und gemeldet
+- Ein Lockdown-Zeitraum sperrt das Abrechnen nicht: weder `saveTimesheet()` noch der Voter `edit_export` prüfen ihn (wie in Kimai selbst)
 - Response: `{success, states: {id: bool, ...}, changed: [id], skipped: [id], failed: [id], message, undo}`
 - Beträge nur mit `view_rate` (Voter) sichtbar; Summen werden ausgeblendet, sobald ein Eintrag der Gruppe verborgen ist
 
 ### Twig
 - Template erbt von `base.html.twig`, nutzt das Kit (`@Abrechnung/_kit/macros.html.twig`) und Kimais `macros/widgets.html.twig` / `macros/datatables.html.twig`
 - JavaScript im `javascripts`-Block mit `kimai.initialized` Event-Listener
-
-## Offene Punkte / Zukunft
-
-- Abrechnungsübersicht als PDF (CSV gibt es)

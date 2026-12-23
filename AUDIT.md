@@ -37,9 +37,9 @@ Rechte, Rückgängig-Fenster und technische Antwort des Servers stehen ausführl
 - `design.md` nennt ein eigenes Skript in der Seite, das es nicht mehr gibt, und kennt bei den Seitenaktionen den CSV-Download nicht.
 - Dort heißt es auch, die Liste zeige nur nicht exportierte Einträge, obwohl es den Filter „Abgerechnet“ gibt.
 - Die Demo-Anleitung verweist auf eine Datei `demo/seed.php`, die fehlt.
-- `UI-TODO.md` ist vollständig abgehakt, wird aber in der README noch als „Stand der Umstellung“ verlinkt.
+- Die abgehakte Umstellungsliste der Oberfläche war in der README noch als „Stand der Umstellung“ verlinkt (erledigt, Datei entfernt).
 
-Vorschlag: `design.md` behält nur Entscheidungen mit ihrem Grund, die technischen Abschnitte entfallen, `UI-TODO.md` wird gelöscht, und die Verweise werden berichtigt. Aufwand klein. Risiko keines, weil sich nur Texte ändern. Beleg: `design.md:30`, `design.md:73`, `design.md:85`, `design.md:90`, `README.md:23`, `README.md:55`, `README.md:73`, `docs/abrechnung.md:27`, `docs/abrechnung.md:79`, `demo/README.md:7`.
+Vorschlag: `design.md` behält nur Entscheidungen mit ihrem Grund, die technischen Abschnitte entfallen, und die Verweise werden berichtigt. Aufwand klein. Risiko keines, weil sich nur Texte ändern. Beleg: `design.md:30`, `design.md:73`, `design.md:85`, `design.md:90`, `README.md:23`, `README.md:55`, `README.md:73`, `docs/abrechnung.md:27`, `docs/abrechnung.md:79`, `demo/README.md:7`.
 
 ### 5. Die gruppierte Liste wandert als loser Datensatz ohne feste Beschreibung durch vier Bausteine
 Die Gruppierung liefert Kunden, Projekte und Summen als verschachtelte Sammlung mit Feldnamen als Text, zum Beispiel „rate_hidden“ (Betrag verborgen). Steuerdatei, CSV-Download und Seitenvorlage müssen diese Namen genau kennen. Wer ein Feld umbenennt oder ergänzt, muss alle Leser selbst suchen; ein Tippfehler fällt erst beim Aufruf auf. Für das Ergebnis des Abrechnens und für Rückgängig hat das Repo es besser gelöst: Dort gibt es eigene, fest beschriebene Typen.
