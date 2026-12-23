@@ -75,7 +75,7 @@ plugin has no tables of its own; it reads and changes Kimai's entries.
 
 ## Known deviations
 
-- The export link picks its filter fields by hand (`AUDIT.md`, finding 2).
-- The template writes the bill and reopen buttons six times (`AUDIT.md`, finding 6).
+- The export link picks its filter fields by hand (`AUDIT.md`, finding 7).
+- The template writes the bill and reopen buttons six times (`AUDIT.md`, finding 2).
 - No rule has a test that runs without Kimai; `dev/e2e/` checks them end to end
-  (`AUDIT.md`, finding 7).
+  (`AUDIT.md`, finding 3).
