@@ -78,7 +78,7 @@ Sichtbar sind – wie auf Kimais Zeiterfassungs-Seiten – nur die eigenen Eintr
 
 Aufbau: [ARCHITECTURE.md](ARCHITECTURE.md). Prüfungen wie in der CI:
 
-- `python3 tools/structure-check.py`
+- `pipx run tools/structure-check.py`
 - `php dev/check-translations.php`
 - `dev/ci.sh <kimai-verzeichnis> <zip>`: installiert das Release-ZIP in Kimai und rechnet Testeinträge ab (braucht `DATABASE_URL`)
 
