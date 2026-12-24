@@ -9,6 +9,7 @@ Ein Kimai Plugin für die Abrechnungsübersicht. Zeigt alle abrechenbaren, noch 
 - Zeitraum **Monat | Jahr** (oder alle Zeiträume), Kimai-Filter für Kunden, Benutzer, Status (Offen/Abgerechnet/Alle) und Suche
 - **Abrechnen** per Checkbox-Auswahl und Sammelleiste, pro Zeile/Projekt/Kunde über das „…“-Menü oder „Alle sichtbaren abrechnen“
 - Abgerechnete Einträge verlassen die Liste, der Hinweis bietet **Rückgängig**
+- Abrechnen, Rückgängig und Zurücknehmen lassen Zeiten und Beträge unverändert
 - Einträge ohne Betrag sind markiert, je Kunde steht das Datum des ältesten offenen Eintrags
 - **CSV-Download** der Summen je Projekt mit derselben Auswahl
 - Link in Kimais Export mit derselben Auswahl
@@ -30,16 +31,16 @@ Die Oberfläche folgt dem gemeinsamen UI-Leitfaden der Plugins
 
 ### Manuell
 
-1. Verzeichnis `AbrechnungBundle` in `/var/plugins/` kopieren
-2. Container neu starten oder `bin/console cache:clear --env=prod` ausführen
+1. Verzeichnis `AbrechnungBundle` (aus dem ZIP eines [Releases](https://github.com/shrippen/kimai-abrechnung-bundle/releases)) nach `var/plugins/` im Kimai-Verzeichnis kopieren
+2. `bin/console kimai:reload -n` als Webserver-Benutzer ausführen (Docker: `docker exec -u www-data kimai_app /opt/kimai/bin/console kimai:reload -n`)
 3. Fertig – der Menüpunkt "Abrechnung" erscheint unter "Rechnungen"
 
 ### Über Git
 
 ```bash
-cd /var/plugins/
+cd /opt/kimai/var/plugins/
 git clone https://github.com/shrippen/kimai-abrechnung-bundle.git AbrechnungBundle
-docker restart kimai_app
+/opt/kimai/bin/console kimai:reload -n   # als Webserver-Benutzer
 ```
 
 ## Update-Hinweis
@@ -72,6 +73,14 @@ Sichtbar sind – wie auf Kimais Zeiterfassungs-Seiten – nur die eigenen Eintr
 - **Endpunkt**: POST `/de/abrechnung/mark` mit `ids[]` (oder `timesheets[]`), `action=mark|unmark` (Formular oder Query) und CSRF-Token `_token` (ID `abrechnung.mark`). Der Endpunkt setzt den Status (kein Toggle) und ist damit idempotent. Mit `X-Requested-With: XMLHttpRequest` oder `Accept: application/json` antwortet er mit `{success, states: {id: bool}, changed: [id], skipped: [id], failed: [id], message, undo: {url, token, ids}}` (HTTP 422, wenn nichts geändert werden konnte), sonst mit Redirect und Ergebnis-Hinweis. `undo.url` zeigt auf POST `/de/abrechnung/undo/{id}` (`_token`, optional `ids[]` als Teilmenge): macht genau diese Aktion rückgängig, nur für denselben Benutzer in derselben Sitzung, höchstens 15 Minuten lang und nur für Einträge, die seitdem nicht geändert wurden (sonst HTTP 410/403/409 mit `message`)
 - **Persistenz**: `TimesheetService::saveTimesheet()` pro Eintrag – gleicher Code-Pfad wie Kimais API-Endpunkt `PATCH /api/timesheets/{id}/export` (inkl. Timesheet-Events). Kimais Export-Button nutzt dagegen `TimesheetRepository::setExported()` (DQL-Bulk-Update ohne Events, kann nur markieren)
 - **Rollback**: Plugin-Ordner löschen + Container-Neustart, keine DB-Migrationen nötig
+
+## Entwickeln
+
+Aufbau: [ARCHITECTURE.md](ARCHITECTURE.md). Prüfungen wie in der CI:
+
+- `python3 tools/structure-check.py`
+- `php dev/check-translations.php`
+- `dev/ci.sh <kimai-verzeichnis> <zip>`: installiert das Release-ZIP in Kimai und rechnet Testeinträge ab (braucht `DATABASE_URL`)
 
 ## Lizenz
 
